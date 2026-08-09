@@ -5,359 +5,402 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFF6EC">
-<meta name="description" content="子どものかわいい言い間違いを、声と写真といっしょに残せる記録アプリ。きょうだいごとのページで、「生後何年何ヶ月何日の声か」も自動で記録します。">
-<title>💛 ことばのたからばこ 💛</title>
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="子どもの言い間違いを、写真と音声、そのときの月齢とあわせて記録するアプリ。きょうだいごとにページを分けて残せます。">
+<title>ことばのたからばこ</title>
 <style>
+  /* ============================================================
+     Design tokens
+     色はアクセント1色 + グレースケールのみ。
+     余白は 4px グリッド、角丸と影は下の3種類に統一する。
+     ============================================================ */
+  :root{
+    --ink:        #111113;
+    --ink-2:      #666668;
+    --ink-3:      #97979B;
+    --hairline:   #E5E5E7;
+    --surface:    #FFFFFF;
+    --surface-2:  #F7F7F8;
+    --fill:       #F0F0F2;
+    --accent:     #D94F35;
+    --accent-ink: #B23C25;
+    --accent-bg:  #FCEDEA;
+
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px;
+    --r-sm:8px; --r-md:10px; --r-lg:12px;
+    --shadow: 0 1px 2px rgba(0,0,0,.06);
+
+    --page: 16px;
+    --max: 720px;
+  }
+
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 
-  :root{
-    --bg1:#FFF6EC; --bg2:#FFEFF4;
-    --ink:#4A3B32; --ink-soft:#8A7768;
-    --accent:#FF8FA3; --accent-d:#F2647F; --accent-soft:#FFE3EA;
-    --honey:#FFC94D; --honey-d:#F5A623;
-    --card:#FFFFFF;
-    --line:rgba(122,94,74,.12);
-    --shadow:0 6px 18px rgba(150,110,80,.13);
-  }
-
-  html,body{height:100%;}
+  html{-webkit-text-size-adjust:100%;}
   body{
-    font-family:'Hiragino Maru Gothic Pro','Noto Sans JP','Yu Gothic',sans-serif;
-    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
-    background-attachment:fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+    background:var(--surface-2);
     color:var(--ink);
-    user-select:none;-webkit-user-select:none;
-    overflow-x:hidden;
-    transition:background .4s;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
   }
-  input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit;}
-  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  input,textarea,select{font:inherit;color:inherit;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+  .ic{display:block;flex:none;}
+  .tnum{font-variant-numeric:tabular-nums;}
 
-  #bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
-  #bg span{position:absolute;opacity:.10;animation:float ease-in-out infinite;}
-  @keyframes float{
-    0%,100%{transform:translateY(0) rotate(-8deg);}
-    50%{transform:translateY(-22px) rotate(8deg);}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
   }
 
-  .app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px 120px;}
-
-  /* ───── ヘッダー ───── */
-  header{padding:16px 2px 4px;text-align:center;}
-  .logo{font-size:.92rem;font-weight:900;color:var(--ink-soft);letter-spacing:.1em;}
-
-  /* きょうだい切り替え */
-  .kids{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;}
-  .kids::-webkit-scrollbar{display:none;}
-  .kid{
-    flex:0 0 auto;display:flex;align-items:center;gap:6px;
-    padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.75);
-    border:2px solid transparent;box-shadow:0 2px 6px rgba(150,110,80,.09);
-    font-weight:800;font-size:.92rem;white-space:nowrap;transition:transform .12s;
+  /* ── App bar ───────────────────────────────── */
+  .appbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--surface);border-bottom:1px solid var(--hairline);
+    padding-top:env(safe-area-inset-top);
   }
-  .kid:active{transform:scale(.94);}
-  .kid.on{background:#fff;border-color:var(--accent);color:var(--accent-d);}
-  .kid.plain{padding:9px 13px;font-size:1.05rem;}
-
-  /* こどものページ見出し */
-  .hero{
-    display:flex;align-items:center;gap:14px;
-    background:#fff;border-radius:24px;padding:15px 17px;margin-top:10px;
-    box-shadow:var(--shadow);border:2px solid var(--accent-soft);
+  .appbar-in{
+    max-width:var(--max);margin:0 auto;height:52px;
+    padding:0 var(--page);display:flex;align-items:center;gap:var(--s2);
   }
-  .hero .av{
-    width:58px;height:58px;border-radius:50%;flex-shrink:0;
-    background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
-    font-size:2rem;overflow:hidden;
+  .appbar h1{flex:1;font-size:17px;font-weight:700;letter-spacing:.01em;}
+  .iconbtn{
+    width:36px;height:36px;border-radius:var(--r-sm);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);
+    transition:background .12s;
   }
-  .hero .av img{width:100%;height:100%;object-fit:cover;}
-  .hero .hinfo{flex:1;min-width:0;}
-  .hero .hname{font-size:1.25rem;font-weight:900;line-height:1.3;}
-  .hero .hage{font-size:.8rem;font-weight:800;color:var(--accent-d);margin-top:3px;}
-  .hero .hsub{font-size:.68rem;font-weight:700;color:var(--ink-soft);margin-top:3px;}
-  .hero .hedit{font-size:1.1rem;padding:8px;opacity:.5;flex-shrink:0;}
+  .iconbtn:hover{background:var(--fill);}
+  .iconbtn:active{background:var(--hairline);}
+  .iconbtn.accent{color:var(--accent);}
 
-  /* タブ */
-  .tabs{display:flex;gap:6px;margin:14px 0 4px;background:rgba(255,255,255,.82);padding:5px;border-radius:999px;box-shadow:inset 0 1px 3px rgba(150,110,80,.08);}
-  .tab{flex:1;padding:10px 0;border-radius:999px;font-weight:900;font-size:.92rem;color:var(--ink-soft);transition:.16s;}
-  .tab.on{background:#fff;color:var(--accent-d);box-shadow:var(--shadow);}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--page) 64px;}
 
-  .toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 8px;}
-  .count{font-size:.78rem;color:var(--ink-soft);font-weight:700;}
-  .sortbtn{font-size:.78rem;font-weight:800;color:var(--ink-soft);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.7);}
+  /* ── きょうだい切り替え ─────────────────────── */
+  .kidbar{
+    background:var(--surface);border-bottom:1px solid var(--hairline);
+    position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:19;
+  }
+  .kidbar-in{
+    max-width:var(--max);margin:0 auto;padding:0 var(--page);
+    display:flex;gap:var(--s5);overflow-x:auto;scrollbar-width:none;
+  }
+  .kidbar-in::-webkit-scrollbar{display:none;}
+  .kidtab{
+    flex:none;padding:var(--s3) 0 10px;display:flex;align-items:center;gap:var(--s2);
+    border-bottom:2px solid transparent;color:var(--ink-3);font-size:14px;font-weight:500;
+    white-space:nowrap;transition:color .12s;
+  }
+  .kidtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent);}
+  .kidtab.add{color:var(--ink-3);}
 
-  /* ───── ずかん ───── */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;}
-  @media(min-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));}}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;overflow:hidden;flex:none;
+    background:var(--fill);color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;line-height:1;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .avatar.lg{width:52px;height:52px;font-size:20px;}
+  .avatar.md{width:40px;height:40px;font-size:15px;}
+
+  /* ── プロフィール ───────────────────────────── */
+  .profile{display:flex;align-items:center;gap:var(--s3);padding:var(--s5) 0 var(--s4);}
+  .profile .p-name{font-size:20px;font-weight:700;line-height:1.35;}
+  .profile .p-meta{font-size:13px;color:var(--ink-2);margin-top:2px;}
+  .profile .p-count{font-size:13px;color:var(--ink-3);margin-top:1px;}
+
+  /* ── セグメント ─────────────────────────────── */
+  .seg{display:flex;background:var(--fill);border-radius:var(--r-sm);padding:2px;}
+  .seg button{
+    flex:1;padding:7px 0;border-radius:6px;font-size:13px;font-weight:600;color:var(--ink-2);
+    transition:background .12s,color .12s;
+  }
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
+
+  .toolbar{display:flex;align-items:center;justify-content:space-between;padding:var(--s4) 0 var(--s3);}
+  .toolbar .count{font-size:13px;color:var(--ink-3);}
+  .sortbtn{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--ink-2);padding:4px 0;}
+
+  /* ── 一覧（グリッド） ───────────────────────── */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3);}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);}}
 
   .card{
-    position:relative;background:var(--card);border-radius:22px;padding:12px 11px 13px;
-    text-align:center;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.9);
-    transition:transform .14s;overflow:hidden;
+    display:block;width:100%;text-align:left;
+    background:var(--surface);border-radius:var(--r-md);overflow:hidden;
+    box-shadow:var(--shadow);transition:opacity .12s;
   }
-  .card:active{transform:scale(.95);}
-  .card::before{content:'';position:absolute;inset:0;background:var(--tint,transparent);opacity:.5;}
-  .card > *{position:relative;}
-  .thumb{
-    width:100%;height:92px;border-radius:16px;overflow:hidden;
+  .card:active{opacity:.7;}
+  .card .media{position:relative;aspect-ratio:1;background:var(--fill);display:flex;align-items:center;justify-content:center;color:#C7C7CC;}
+  .card .media img{width:100%;height:100%;object-fit:cover;display:block;}
+  /* 写真がない記録は、言葉そのものをタイルの主役にする */
+  .card .media-word{
+    padding:var(--s3);
+    font-size:17px;font-weight:600;line-height:1.45;color:var(--ink);
+    text-align:center;word-break:break-word;overflow:hidden;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;
+  }
+  .card .body{display:block;padding:10px var(--s3) var(--s3);}
+  .card .said{display:block;font-size:15px;font-weight:600;line-height:1.4;word-break:break-word;}
+  .card .about{display:block;font-size:13px;color:var(--ink-2);margin-top:1px;word-break:break-word;line-height:1.45;}
+  .card .age{display:block;font-size:12px;color:var(--ink-3);margin-top:6px;}
+  .badge-audio{
+    position:absolute;left:8px;bottom:8px;
+    width:24px;height:24px;border-radius:50%;
+    background:rgba(0,0,0,.55);color:#fff;
     display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.5);
-  }
-  .thumb img{width:100%;height:100%;object-fit:cover;}
-  .thumb .em{font-size:2.7rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.1));}
-  .card .said{display:block;font-size:1.06rem;font-weight:900;margin-top:9px;line-height:1.3;word-break:break-word;}
-  .card .about{display:block;font-size:.72rem;color:var(--ink-soft);font-weight:700;margin-top:3px;word-break:break-word;line-height:1.4;}
-  .card .agechip{
-    display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;
-    background:rgba(255,201,77,.28);color:#946200;font-size:.66rem;font-weight:900;
-  }
-  .voice{
-    position:absolute;top:8px;right:8px;width:27px;height:27px;border-radius:50%;
-    background:linear-gradient(135deg,var(--honey),var(--honey-d));color:#fff;
-    display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:900;
-    box-shadow:0 2px 6px rgba(245,166,35,.5);z-index:2;
+    backdrop-filter:blur(4px);
   }
 
-  /* ───── きろく ───── */
-  .timeline{position:relative;padding-left:22px;}
-  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent-soft);}
-  .tl-year{
-    display:inline-block;font-size:.76rem;font-weight:900;color:var(--accent-d);
-    margin:18px 0 9px -22px;padding:4px 12px;border-radius:999px;
-    background:#fff;box-shadow:0 2px 6px rgba(150,110,80,.12);
+  /* ── タイムライン ───────────────────────────── */
+  .tl-group{margin-bottom:var(--s6);}
+  .tl-head{
+    font-size:12px;font-weight:600;color:var(--ink-3);
+    letter-spacing:.04em;padding-bottom:var(--s2);
   }
-  .tl-item{position:relative;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;width:100%;}
-  .tl-item::before{content:'';position:absolute;left:-19px;top:22px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #fff;}
-  .tl-thumb{width:46px;height:46px;border-radius:13px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);font-size:1.7rem;}
-  .tl-thumb img{width:100%;height:100%;object-fit:cover;}
-  .tl-body{flex:1;min-width:0;text-align:left;}
-  .tl-body > span{display:block;}
-  .tl-said{font-size:1rem;font-weight:900;line-height:1.4;word-break:break-word;}
-  .tl-about{font-size:.74rem;color:var(--ink-soft);font-weight:700;word-break:break-word;}
-  .tl-meta{font-size:.68rem;color:var(--ink-soft);margin-top:4px;font-weight:700;}
-  .tl-voice{flex-shrink:0;font-size:1.05rem;color:var(--honey-d);}
-
-  .empty{text-align:center;padding:44px 20px;}
-  .empty .face{font-size:3.4rem;}
-  .empty p{margin-top:12px;font-size:.92rem;color:var(--ink-soft);font-weight:700;line-height:1.9;}
-  .empty .sample{margin-top:18px;padding:12px 24px;border-radius:999px;background:rgba(255,255,255,.85);font-weight:900;font-size:.88rem;color:var(--accent-d);box-shadow:var(--shadow);}
-
-  .fab{
-    position:fixed;right:max(18px,calc(50% - 380px + 18px));bottom:calc(22px + env(safe-area-inset-bottom));
-    z-index:30;width:64px;height:64px;border-radius:50%;
-    background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;
-    font-size:2rem;font-weight:300;line-height:1;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 8px 22px rgba(150,110,80,.4);transition:transform .14s;
+  .tl-list{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden;}
+  .row{
+    display:flex;align-items:center;gap:var(--s3);width:100%;text-align:left;
+    padding:var(--s3) var(--s4) var(--s3) var(--s3);
+    transition:background .12s;
   }
-  .fab:active{transform:scale(.9);}
+  .row:active{background:var(--surface-2);}
+  .row + .row{border-top:1px solid var(--hairline);}
+  .row-thumb{
+    width:48px;height:48px;border-radius:var(--r-sm);overflow:hidden;flex:none;
+    background:var(--fill);display:flex;align-items:center;justify-content:center;color:#C7C7CC;
+  }
+  .row-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .row-body{flex:1;min-width:0;}
+  .row-title{display:block;font-size:15px;font-weight:600;line-height:1.4;word-break:break-word;}
+  .row-sub{display:block;font-size:13px;color:var(--ink-2);line-height:1.45;word-break:break-word;}
+  .row-meta{font-size:12px;color:var(--ink-3);margin-top:3px;display:flex;align-items:center;gap:5px;}
+  .row-chev{color:#C7C7CC;flex:none;}
 
-  /* ───── モーダル ───── */
+  /* ── 空状態 ─────────────────────────────────── */
+  .empty{text-align:center;padding:56px var(--s5);}
+  .empty .e-ic{display:inline-flex;color:#C7C7CC;}
+  .empty h2{font-size:16px;font-weight:600;margin-top:var(--s3);}
+  .empty p{font-size:13px;color:var(--ink-2);margin-top:var(--s2);line-height:1.8;}
+  .empty .e-act{margin-top:var(--s5);}
+
+  /* ── ボタン ─────────────────────────────────── */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;padding:13px var(--s4);border-radius:var(--r-md);
+    font-size:15px;font-weight:600;transition:opacity .12s,background .12s;
+  }
+  .btn:active{opacity:.75;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-secondary{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hairline);}
+  .btn-quiet{background:var(--fill);color:var(--ink);}
+  .btn-danger{background:var(--surface);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--hairline);}
+  .btn-text{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--accent);padding:8px 4px;width:auto;}
+  .btn-sm{padding:9px var(--s3);font-size:13px;border-radius:var(--r-sm);width:auto;}
+
+  /* ── モーダル ───────────────────────────────── */
   .overlay{
-    position:fixed;inset:0;z-index:50;background:rgba(74,59,50,.44);
-    backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);
+    display:none;align-items:center;justify-content:center;padding:var(--s4);
   }
-  .overlay.on{display:flex;animation:fadein .18s ease;}
-  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .overlay.on{display:flex;animation:fade .15s ease-out;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
   .sheet{
-    background:linear-gradient(160deg,#FFFDFB,#FFF7F4);
-    width:100%;max-width:430px;max-height:88vh;overflow-y:auto;
-    border-radius:28px;padding:22px 20px 20px;box-shadow:0 20px 50px rgba(90,60,45,.3);
-    animation:pop .26s cubic-bezier(.2,1.4,.4,1);
+    background:var(--surface);width:100%;max-width:440px;max-height:90vh;
+    border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;
+    animation:rise .2s cubic-bezier(.2,.7,.3,1);
   }
-  @keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
-  .sheet h2{font-size:1.05rem;font-weight:900;text-align:center;margin-bottom:16px;}
-
-  /* 詳細 */
-  .detail{text-align:center;}
-  .detail .dphoto{
-    width:100%;max-height:230px;min-height:120px;border-radius:22px;overflow:hidden;
-    display:flex;align-items:center;justify-content:center;background:var(--accent-soft);margin-bottom:12px;
+  @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .sheet-bar{
+    display:flex;align-items:center;gap:var(--s2);height:50px;flex:none;
+    padding:0 var(--s2) 0 var(--s3);border-bottom:1px solid var(--hairline);
   }
-  .detail .dphoto img{width:100%;height:100%;max-height:230px;object-fit:cover;}
-  .detail .dphoto .em{font-size:4.4rem;animation:bob 2.4s ease-in-out infinite;}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
-  .detail .dsaid{font-size:1.95rem;font-weight:900;line-height:1.3;word-break:break-word;}
-  .detail .dlabel{font-size:.75rem;color:var(--ink-soft);margin-top:9px;font-weight:800;}
-  .detail .dabout{font-size:1.08rem;font-weight:800;color:var(--ink-soft);word-break:break-word;}
-  .detail .ddate{font-size:.74rem;color:var(--ink-soft);font-weight:700;margin-top:12px;}
-  .detail .dnote{
-    margin-top:13px;background:#fff;border-radius:16px;padding:12px 14px;
-    font-size:.86rem;line-height:1.7;text-align:left;color:var(--ink);
-    box-shadow:inset 0 0 0 1px var(--line);white-space:pre-wrap;word-break:break-word;
+  .sheet-bar h2{flex:1;font-size:16px;font-weight:600;text-align:center;}
+  .sheet-bar .slot{width:36px;flex:none;}
+  .sheet-body{overflow-y:auto;padding:var(--s5) var(--s5) var(--s6);-webkit-overflow-scrolling:touch;}
+  .sheet-body.flush{padding:0 0 var(--s6);}
+
+  /* ── 詳細 ───────────────────────────────────── */
+  .d-media{width:100%;aspect-ratio:4/3;background:var(--fill);display:flex;align-items:center;justify-content:center;color:#C7C7CC;}
+  .d-media img{width:100%;height:100%;object-fit:cover;display:block;}
+  .d-main{padding:var(--s5) var(--s5) 0;}
+  .d-said{font-size:26px;font-weight:700;line-height:1.35;letter-spacing:.01em;word-break:break-word;}
+  .d-about{font-size:15px;color:var(--ink-2);margin-top:var(--s1);word-break:break-word;}
+  .d-note{
+    font-size:14px;line-height:1.8;color:var(--ink);margin-top:var(--s4);
+    padding:var(--s3);background:var(--surface-2);border-radius:var(--r-sm);
+    white-space:pre-wrap;word-break:break-word;
   }
 
-  /* 声 */
-  .voicebox{margin-top:16px;background:#fff;border-radius:20px;padding:15px 14px;box-shadow:var(--shadow);}
-  .voicebox .vtitle{font-size:.74rem;font-weight:900;color:var(--ink-soft);margin-bottom:11px;letter-spacing:.06em;}
-  .agestamp{
-    background:linear-gradient(135deg,rgba(255,201,77,.34),rgba(255,143,163,.26));
-    border-radius:15px;padding:11px 12px;margin-bottom:12px;
+  /* 定義リスト（記録日 / 月齢 など） */
+  .dl{margin-top:var(--s5);border-top:1px solid var(--hairline);}
+  .dl-row{display:flex;align-items:baseline;gap:var(--s4);padding:11px 0;border-bottom:1px solid var(--hairline);}
+  .dl-row dt{font-size:13px;color:var(--ink-2);width:76px;flex:none;}
+  .dl-row dd{font-size:14px;font-weight:600;flex:1;}
+  .dl-row dd .sub{display:block;font-size:12px;font-weight:400;color:var(--ink-3);margin-top:1px;}
+
+  /* ── 音声 ───────────────────────────────────── */
+  .audio{margin-top:var(--s5);}
+  .audio-label{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;margin-bottom:var(--s2);}
+  .player{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-md);}
+  .playbtn{
+    width:40px;height:40px;border-radius:50%;flex:none;
+    background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;
+    transition:opacity .12s;
   }
-  .agestamp .as-t{font-size:.66rem;font-weight:800;color:#8A6A20;letter-spacing:.05em;}
-  .agestamp .as-a{font-size:1.12rem;font-weight:900;color:#7A4A20;margin-top:3px;}
-  .agestamp .as-d{font-size:.68rem;font-weight:700;color:#8A6A20;margin-top:3px;}
-  .vrow{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap;}
-  .vbtn{
-    display:flex;align-items:center;gap:7px;padding:12px 20px;border-radius:999px;
-    font-weight:900;font-size:.92rem;box-shadow:0 4px 12px rgba(150,110,80,.16);transition:transform .12s;
+  .playbtn:active{opacity:.75;}
+  .track{flex:1;height:3px;border-radius:2px;background:var(--hairline);overflow:hidden;}
+  .track i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;}
+  .time{font-size:12px;color:var(--ink-2);min-width:34px;text-align:right;}
+
+  .recbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-md);}
+  .recdot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .rectime{font-size:15px;font-weight:600;flex:1;}
+
+  /* ── フォーム ───────────────────────────────── */
+  .field{margin-bottom:var(--s5);}
+  .field > label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px;}
+  .field .help{font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.7;}
+  .input{
+    width:100%;padding:11px var(--s3);border-radius:var(--r-sm);
+    border:1px solid var(--hairline);background:var(--surface);
+    font-size:16px;line-height:1.5;outline:none;transition:border-color .12s;
   }
-  .vbtn:active{transform:scale(.94);}
-  .vbtn.play{background:linear-gradient(135deg,var(--honey),var(--honey-d));color:#fff;}
-  .vbtn.rec{background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;}
-  .vbtn.stop{background:linear-gradient(135deg,#FF6B6B,#D93B3B);color:#fff;}
-  .vbtn.ghost{background:rgba(255,255,255,.9);color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line);}
-  .vbtn.sm{padding:9px 15px;font-size:.8rem;}
-  .rec-hint{font-size:.76rem;color:var(--ink-soft);font-weight:700;margin-top:10px;line-height:1.7;}
-  .rec-timer{font-size:1.5rem;font-weight:900;color:var(--accent-d);margin-bottom:8px;font-variant-numeric:tabular-nums;}
-
-  .wave{display:flex;gap:4px;align-items:flex-end;justify-content:center;height:26px;margin-bottom:10px;}
-  .wave i{width:5px;border-radius:3px;background:var(--accent);animation:wv .9s ease-in-out infinite;height:8px;}
-  .wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}
-  .wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
-  .wave i:nth-child(6){animation-delay:.6s}.wave i:nth-child(7){animation-delay:.72s}
-  @keyframes wv{0%,100%{height:8px}50%{height:24px}}
-  .wave.play i{background:var(--honey-d);}
-
-  .detail-actions{display:flex;gap:10px;margin-top:16px;}
-  .detail-actions button{flex:1;padding:13px 0;border-radius:16px;font-weight:900;font-size:.88rem;}
-  .btn-edit{background:rgba(255,255,255,.95);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);}
-  .btn-del{background:rgba(255,107,107,.12);color:#D93B3B;}
-
-  /* ───── フォーム ───── */
-  .field{margin-bottom:15px;}
-  .field label{display:block;font-size:.76rem;font-weight:900;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.04em;}
-  .field .hint{font-size:.68rem;color:var(--ink-soft);font-weight:700;margin-top:5px;opacity:.9;line-height:1.6;}
-  .inp{
-    width:100%;padding:13px 14px;border-radius:15px;border:2px solid var(--line);
-    background:#fff;font-size:1rem;font-weight:700;color:var(--ink);outline:none;transition:border-color .15s;
+  .input:focus{border-color:var(--accent);outline:none;}
+  textarea.input{resize:vertical;min-height:76px;font-size:15px;line-height:1.7;}
+  select.input{
+    appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);
+    background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;
+    background-size:5px 5px;background-repeat:no-repeat;padding-right:36px;
   }
-  .inp:focus{border-color:var(--accent);}
-  textarea.inp{resize:vertical;min-height:70px;font-size:.92rem;font-weight:600;line-height:1.7;}
-  .inp.big{font-size:1.2rem;font-weight:900;text-align:center;}
-  select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;}
-
-  /* 写真 */
-  .photobox{
-    position:relative;width:100%;height:150px;border-radius:18px;border:2px dashed var(--line);
-    background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:5px;overflow:hidden;
+  .agenote{
+    margin-top:var(--s2);padding:10px var(--s3);border-radius:var(--r-sm);
+    background:var(--surface-2);font-size:13px;font-weight:600;
   }
-  .photobox img{width:100%;height:100%;object-fit:cover;}
-  .photobox .ph-ico{font-size:1.9rem;opacity:.6;}
-  .photobox .ph-tx{font-size:.78rem;font-weight:800;color:var(--ink-soft);}
-  .photo-actions{display:flex;gap:8px;margin-top:8px;}
-  .photo-actions button{flex:1;padding:10px;border-radius:13px;font-size:.8rem;font-weight:900;background:rgba(255,255,255,.9);color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line);}
+  .agenote.warn{background:var(--accent-bg);color:var(--accent-ink);font-weight:500;}
 
-  .emoji-pick{display:flex;gap:10px;align-items:center;}
-  .emoji-cur{
-    width:58px;height:58px;border-radius:17px;background:#fff;border:2px solid var(--line);
-    display:flex;align-items:center;justify-content:center;font-size:1.9rem;flex-shrink:0;
+  .picker{
+    width:100%;aspect-ratio:4/3;max-height:200px;border-radius:var(--r-md);
+    border:1px dashed var(--hairline);background:var(--surface-2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    color:var(--ink-3);overflow:hidden;font-size:13px;
   }
-  .emoji-list{display:flex;flex-wrap:wrap;gap:5px;max-height:104px;overflow-y:auto;padding:6px;background:#fff;border-radius:15px;border:2px solid var(--line);flex:1;}
-  .emoji-list button{width:32px;height:32px;border-radius:9px;font-size:1.2rem;line-height:1;transition:.12s;}
-  .emoji-list button:active,.emoji-list button.on{background:var(--accent-soft);transform:scale(1.12);}
+  .picker img{width:100%;height:100%;object-fit:cover;display:block;}
+  .picker.sq{aspect-ratio:1;max-width:120px;max-height:120px;border-radius:50%;}
 
-  /* いろ選び */
-  .colors{display:flex;gap:9px;flex-wrap:wrap;}
-  .colors button{width:40px;height:40px;border-radius:50%;box-shadow:0 2px 6px rgba(150,110,80,.2);transition:.14s;position:relative;}
-  .colors button.on::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.05rem;}
-  .colors button.on{transform:scale(1.16);}
+  .actions{display:flex;gap:var(--s2);margin-top:var(--s2);}
+  .form-actions{margin-top:var(--s6);display:flex;flex-direction:column;gap:var(--s2);}
 
-  .agepreview{
-    text-align:center;padding:11px;border-radius:15px;
-    background:linear-gradient(135deg,rgba(255,201,77,.26),rgba(255,143,163,.2));
-    font-size:.95rem;font-weight:900;color:#7A4A20;
-  }
-  .agepreview.warn{background:rgba(255,107,107,.14);color:#C0392B;font-size:.82rem;}
+  /* 設定リスト */
+  .list{background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden;}
+  .list + .list{margin-top:var(--s4);}
+  .list-item{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s3) var(--s4);text-align:left;transition:background .12s;}
+  .list-item:active{background:var(--surface-2);}
+  .list-item + .list-item{border-top:1px solid var(--hairline);}
+  .list-item .li-ic{color:var(--ink-2);}
+  .list-item .li-body{flex:1;min-width:0;}
+  .list-item .li-t{display:block;font-size:15px;font-weight:500;}
+  .list-item .li-s{display:block;font-size:12px;color:var(--ink-3);margin-top:1px;line-height:1.5;}
+  .list-item.danger .li-t{color:var(--accent-ink);}
 
-  .submit{
-    width:100%;padding:16px;border-radius:18px;margin-top:6px;
-    background:linear-gradient(135deg,var(--accent),var(--accent-d));color:#fff;
-    font-size:1.02rem;font-weight:900;box-shadow:0 6px 18px rgba(150,110,80,.32);transition:transform .12s;
-  }
-  .submit:active{transform:scale(.97);}
-  .submit.sub{background:rgba(255,255,255,.92);color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line);margin-top:10px;}
+  .section-label{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;margin:var(--s6) 0 var(--s2);}
+  .note{font-size:12px;color:var(--ink-3);line-height:1.8;margin-top:var(--s3);}
 
-  .kid-row{display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow);}
-  .kid-row .av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;overflow:hidden;}
-  .kid-row .av img{width:100%;height:100%;object-fit:cover;}
-  .kid-row .info{flex:1;min-width:0;}
-  .kid-row .info > span{display:block;}
-  .kid-row .nm{font-weight:900;font-size:.98rem;}
-  .kid-row .bd{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:2px;}
-  .kid-row .edit{font-size:.76rem;font-weight:900;color:var(--accent-d);padding:7px 12px;border-radius:999px;background:var(--accent-soft);}
-
-  .menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:16px;background:#fff;margin-bottom:8px;box-shadow:var(--shadow);text-align:left;}
-  .menu-item .mi-ico{font-size:1.3rem;flex-shrink:0;}
-  .menu-item .mi-tx{flex:1;min-width:0;}
-  .menu-item .mi-tx > span{display:block;}
-  .menu-item .mi-t{font-weight:900;font-size:.92rem;}
-  .menu-item .mi-s{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:2px;line-height:1.5;}
-
+  /* ── トースト ───────────────────────────────── */
   #toast{
-    position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
-    z-index:90;background:rgba(74,59,50,.93);color:#fff;padding:12px 22px;border-radius:999px;
-    font-size:.86rem;font-weight:800;opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center;
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);
+    z-index:90;max-width:calc(100vw - 32px);
+    background:var(--ink);color:#fff;padding:11px var(--s4);border-radius:var(--r-sm);
+    font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
   }
-  #toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  #toast.on{opacity:1;transform:translate(-50%,0);}
 
-  .footer-note{text-align:center;font-size:.68rem;color:var(--ink-soft);font-weight:700;margin-top:28px;line-height:1.9;opacity:.85;}
+  .footnote{font-size:12px;color:var(--ink-3);line-height:1.8;text-align:center;margin-top:var(--s7);}
 </style>
 </head>
 <body>
 
-<div id="bg"></div>
-
-<div class="app">
-  <header><div class="logo">💛 ことばのたからばこ 💛</div></header>
-
-  <div class="kids" id="kids"></div>
-  <div id="hero"></div>
-
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-view="grid">🧸 ずかん</button>
-    <button class="tab" data-view="timeline">📖 きろく</button>
+<header class="appbar">
+  <div class="appbar-in">
+    <h1>ことばのたからばこ</h1>
+    <button class="iconbtn" id="btnSettings" aria-label="設定"></button>
+    <button class="iconbtn accent" id="btnAdd" aria-label="新しい言葉を追加"></button>
   </div>
+</header>
 
-  <div class="toolbar">
+<nav class="kidbar" id="kidbar" hidden><div class="kidbar-in" id="kidbarIn"></div></nav>
+
+<main class="wrap">
+  <div id="profile"></div>
+  <div class="seg" id="seg" hidden>
+    <button data-view="grid" class="on">一覧</button>
+    <button data-view="timeline">タイムライン</button>
+  </div>
+  <div class="toolbar" id="toolbar" hidden>
     <span class="count" id="count"></span>
     <button class="sortbtn" id="sortBtn"></button>
   </div>
-
   <div id="list"></div>
-
-  <p class="footer-note">
-    しゃしんも こえも、この端末のなかだけに 保存されます。<br>
-    機種変更のまえは「⚙️ → バックアップ」で 保存してね。
+  <p class="footnote" id="footnote" hidden>
+    写真と音声はこの端末内にのみ保存されます。<br>
+    機種変更の前に設定からバックアップしてください。
   </p>
-</div>
-
-<button class="fab" id="fab" aria-label="ついか">＋</button>
+</main>
 
 <div class="overlay" id="ovDetail"><div class="sheet" id="detailSheet"></div></div>
 <div class="overlay" id="ovForm"><div class="sheet" id="formSheet"></div></div>
 <div class="overlay" id="ovKid"><div class="sheet" id="kidSheet"></div></div>
 <div class="overlay" id="ovMenu"><div class="sheet" id="menuSheet"></div></div>
 
-<div id="toast"></div>
-<input type="file" id="importFile" accept="application/json,.json" style="display:none">
-<input type="file" id="photoFile" accept="image/*" style="display:none">
-<input type="file" id="avatarFile" accept="image/*" style="display:none">
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="avatarFile" accept="image/*" hidden>
 
 <script>
-/* ══════════════════════════════════════════════════
+/* ==================================================================
    ことばのたからばこ
-   きょうだいごとのページに、子どものかわいい言い間違いを
-   「正しい言葉・写真・こえ・そのときの月齢」で残すアプリ
-   ══════════════════════════════════════════════════ */
+   子どもの言い間違いを、写真・音声・そのときの月齢とあわせて記録する。
+   ================================================================== */
 
+/* ── アイコン（線画・1.7px ストローク） ───────────────────── */
+const PATHS = {
+  plus:     '<path d="M12 5v14M5 12h14"/>',
+  settings: '<circle cx="8" cy="7" r="2.2"/><circle cx="16" cy="17" r="2.2"/><path d="M4 7h1.8M10.2 7H20M4 17h9.8M18.2 17H20"/>',
+  close:    '<path d="M18 6 6 18M6 6l12 12"/>',
+  chevron:  '<path d="m9 18 6-6-6-6"/>',
+  back:     '<path d="m15 18-6-6 6-6"/>',
+  camera:   '<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.2"/>',
+  image:    '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 4.8-4.8a1.6 1.6 0 0 1 2.3 0L16 18"/>',
+  mic:      '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5v1a6.5 6.5 0 0 0 13 0v-1M12 20v2"/>',
+  play:     '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+  pause:    '<path d="M9 5v14M15 5v14"/>',
+  stop:     '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/>',
+  trash:    '<path d="M3.5 6h17M9 6V3.8h6V6M6 6l1 14.2h10L18 6"/>',
+  pencil:   '<path d="M4 20h4L20 8a2.1 2.1 0 0 0-3-3L5 17z"/>',
+  upload:   '<path d="M12 15V3.5M8 7l4-3.5L16 7M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>',
+  download: '<path d="M12 3.5V15M8 11.5l4 3.5 4-3.5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>',
+  user:     '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.7 3.7-6 7.5-6s6.9 2.3 7.5 6"/>',
+  userplus: '<circle cx="10" cy="8" r="3.4"/><path d="M3.5 20c.6-3.6 3.4-5.8 6.5-5.8 1 0 2 .2 2.8.6"/><path d="M17.5 14v6M14.5 17h6"/>',
+  users:    '<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.3-5.8 6.5-5.8s5.9 2.2 6.5 5.8"/><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.6c2 .7 3.3 2.5 3.6 5.4"/>',
+  sort:     '<path d="M7 4v16M7 20l-3-3M7 20l3-3M14 7h7M14 12h5M14 17h3"/>',
+  check:    '<path d="m4.5 12.5 5 5 10-11"/>',
+  cake:     '<path d="M4 21h16M4.5 21v-6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6M4.5 16.5h15M12 10.5V8M12 5.2v.4"/>',
+};
+function icon(name, size = 20){
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
+}
+
+/* ── 保存 ─────────────────────────────────────────────── */
 const KEY = 'kotobaTakarabako_v1';
-
 const state = {
-  kids: [],      // {id,name,birth,avatar,color,hasAvatarPhoto}
-  cards: [],     // {id,kidId,about,said,emoji,note,date,hasVoice,voiceDate,hasPhoto,createdAt}
+  kids: [],   // {id,name,birth,hasAvatarPhoto}
+  cards: [],  // {id,kidId,about,said,note,date,hasVoice,voiceDate,hasPhoto,createdAt}
   activeKid: null,
   view: 'grid',
   sort: 'new'
@@ -366,10 +409,9 @@ const state = {
 function save(){
   try{
     localStorage.setItem(KEY, JSON.stringify({
-      kids: state.kids, cards: state.cards,
-      activeKid: state.activeKid, sort: state.sort
+      kids: state.kids, cards: state.cards, activeKid: state.activeKid, sort: state.sort
     }));
-  }catch(e){ toast('保存できませんでした…😢'); }
+  }catch(e){ toast('保存できませんでした'); }
 }
 function load(){
   try{
@@ -377,21 +419,22 @@ function load(){
     state.kids  = d.kids  || [];
     state.cards = d.cards || [];
     state.sort  = d.sort  || 'new';
-    state.activeKid = d.activeKid || (state.kids[0] ? state.kids[0].id : null);
-    // 以前のバージョンのデータを移行（wrong/right → said/about）
+    state.activeKid = d.activeKid || null;
+    // 旧バージョンのデータを移行（wrong/right → said/about、絵文字・テーマ色は廃止）
     state.cards.forEach(c => {
-      if(c.said === undefined && c.wrong !== undefined){ c.said = c.wrong; delete c.wrong; }
+      if(c.said  === undefined && c.wrong !== undefined){ c.said  = c.wrong; delete c.wrong; }
       if(c.about === undefined && c.right !== undefined){ c.about = c.right; delete c.right; }
+      delete c.emoji;
     });
-    if(state.activeKid && !state.kids.some(k => k.id === state.activeKid)){
+    state.kids.forEach(k => { delete k.color; delete k.avatar; });
+    if(!state.kids.some(k => k.id === state.activeKid)){
       state.activeKid = state.kids[0] ? state.kids[0].id : null;
     }
-  }catch(e){ /* こわれていたら初期状態で開始 */ }
+  }catch(e){ /* 破損時は初期状態で開始 */ }
 }
 
-/* ---------- 音声・写真は IndexedDB ---------- */
-const DB_NAME = 'kotobaVoices', DB_VER = 2;
-const S_VOICE = 'voices', S_PHOTO = 'photos';
+/* ── 音声・写真は IndexedDB ────────────────────────────── */
+const DB_NAME = 'kotobaVoices', DB_VER = 2, S_VOICE = 'voices', S_PHOTO = 'photos';
 let dbp = null;
 function db(){
   if(dbp) return dbp;
@@ -432,8 +475,6 @@ async function blobDel(store, id){
     tx.oncomplete = res; tx.onerror = res;
   });
 }
-
-/* 表示用の画像URLキャッシュ（同じ画像を何度も読み込まないように） */
 const photoURL = new Map();
 async function photoSrc(id){
   if(photoURL.has(id)) return photoURL.get(id);
@@ -447,7 +488,7 @@ function dropPhotoURL(id){
   if(photoURL.has(id)){ URL.revokeObjectURL(photoURL.get(id)); photoURL.delete(id); }
 }
 
-/* ---------- 道具 ---------- */
+/* ── ユーティリティ ───────────────────────────────────── */
 const $ = s => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -462,13 +503,14 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
 }
+const initial = name => (name || '').trim().slice(0, 1) || '子';
 
-/* ---------- 年齢（生後 何年何ヶ月何日） ---------- */
+/* ── 月齢の計算 ───────────────────────────────────────── */
 function parseISO(s){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
   return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
 }
-/** 月を足す。月末は自動でその月の最終日にまるめる（1/31 + 1ヶ月 = 2/28 or 2/29） */
+/** 月を加算。月末は自動でその月の最終日に丸める（1/31 + 1か月 = 2/28 または 2/29） */
 function addMonths(date, n){
   const y = date.getFullYear(), mo = date.getMonth() + n, day = date.getDate();
   const lastDay = new Date(y, mo + 1, 0).getDate();
@@ -476,8 +518,7 @@ function addMonths(date, n){
 }
 /**
  * 誕生日から対象日までの満年齢を {y, m, d, days} で返す。対象日が誕生日より前なら null。
- * 日数は「直前の月齢記念日からの日数」で数えるので、1/31生まれ→3/1 のような
- * 月末ケースでもマイナスにならない。
+ * 日数は直前の月齢記念日から数えるため、1/31生まれ→3/1 のような月末でも負にならない。
  */
 function calcAge(birthISO, atISO){
   const b = parseISO(birthISO), a = parseISO(atISO);
@@ -495,54 +536,27 @@ function calcAge(birthISO, atISO){
 function ageText(birthISO, atISO){
   const a = calcAge(birthISO, atISO);
   if(!a) return '';
-  if(a.y === 0 && a.m === 0) return `生後 ${a.d}にち`;
-  if(a.y === 0) return `${a.m}かげつ ${a.d}にち`;
-  return `${a.y}さい ${a.m}かげつ ${a.d}にち`;
+  if(a.y === 0 && a.m === 0) return `生後${a.d}日`;
+  if(a.y === 0) return `${a.m}か月${a.d}日`;
+  return `${a.y}歳${a.m}か月${a.d}日`;
 }
 function ageTextShort(birthISO, atISO){
   const a = calcAge(birthISO, atISO);
   if(!a) return '';
-  if(a.y === 0) return `${a.m}かげつ${a.d}にち`;
-  return `${a.y}さい${a.m}かげつ`;
+  return a.y === 0 ? `${a.m}か月${a.d}日` : `${a.y}歳${a.m}か月`;
 }
 function dateText(iso){
   const d = parseISO(iso);
   if(!d) return '';
   const w = ['日','月','火','水','木','金','土'][d.getDay()];
-  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${w})`;
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${w}）`;
+}
+function mmss(sec){
+  const s = Math.max(0, Math.floor(sec || 0));
+  return `${String(Math.floor(s/60)).padStart(1,'0')}:${String(s%60).padStart(2,'0')}`;
 }
 
-/* ---------- 見た目 ---------- */
-const EMOJIS = ('💬🎨🟢🔴🟡🔵🟣🟤⚫️⚪️'
-  + '🍓🍎🍌🍇🍉🍑🌽🥕🍄🍚🍞🍜🍦🍩🍪🥛🍭🍰'
-  + '🐶🐱🐰🐻🐼🦁🐘🐧🐟🐛🦋🐝🐢🦖🦕🐴🐮🐸'
-  + '🚗🚌🚑🚂✈️🚀🛁🚽🦷👟🧦🎈🎵🌸🌙⭐️☂️💧🔥🎁🧸📚🪥🌈☁️⛄️').match(/./gu);
-
-const COLORS = [
-  { id:'pink',   accent:'#FF8FA3', dark:'#F2647F', soft:'#FFE3EA', bg1:'#FFF6EC', bg2:'#FFEFF4' },
-  { id:'blue',   accent:'#6FB4E8', dark:'#2E7CB8', soft:'#DCEEFB', bg1:'#F2F9FF', bg2:'#E9F3FF' },
-  { id:'green',  accent:'#66C9A3', dark:'#2E9573', soft:'#D8F2E7', bg1:'#F3FBF7', bg2:'#EAF7F1' },
-  { id:'orange', accent:'#FFB25E', dark:'#DE8420', soft:'#FDE9CE', bg1:'#FFFAF0', bg2:'#FFF3E3' },
-  { id:'purple', accent:'#B693E6', dark:'#8156C4', soft:'#EBE0FB', bg1:'#FAF7FF', bg2:'#F3EDFF' },
-];
-const colorOf = k => COLORS.find(c => c.id === (k && k.color)) || COLORS[0];
-
-function applyTheme(kid){
-  const c = colorOf(kid);
-  const r = document.documentElement.style;
-  r.setProperty('--accent', c.accent);
-  r.setProperty('--accent-d', c.dark);
-  r.setProperty('--accent-soft', c.soft);
-  r.setProperty('--bg1', c.bg1);
-  r.setProperty('--bg2', c.bg2);
-  const meta = document.querySelector('meta[name=theme-color]');
-  if(meta) meta.setAttribute('content', c.bg1);
-}
-
-const TINTS = ['rgba(255,143,163,.10)','rgba(255,201,77,.12)','rgba(126,217,183,.12)','rgba(150,190,255,.12)','rgba(206,160,255,.12)'];
-const tintOf = id => TINTS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0) % TINTS.length];
-
-/* ---------- 画像をちいさくする ---------- */
+/* ── 画像の縮小 ───────────────────────────────────────── */
 async function shrinkImage(file, max, quality){
   const bmp = await loadBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -556,7 +570,9 @@ async function shrinkImage(file, max, quality){
 }
 function loadBitmap(file){
   if(window.createImageBitmap){
-    return createImageBitmap(file, { imageOrientation:'from-image' }).catch(() => createImageBitmap(file)).catch(fallbackImg);
+    return createImageBitmap(file, { imageOrientation:'from-image' })
+      .catch(() => createImageBitmap(file))
+      .catch(fallbackImg);
   }
   return fallbackImg();
   function fallbackImg(){
@@ -570,9 +586,9 @@ function loadBitmap(file){
   }
 }
 
-/* ══════════════════════════════════════════════════
+/* ==================================================================
    描画
-   ══════════════════════════════════════════════════ */
+   ================================================================== */
 const kidById = id => state.kids.find(k => k.id === id) || null;
 const activeKid = () => kidById(state.activeKid);
 
@@ -586,224 +602,273 @@ function visibleCards(){
   return list;
 }
 
-function renderKids(){
-  const box = $('#kids');
-  if(state.kids.length === 0){ box.innerHTML = ''; return; }
-  box.innerHTML = state.kids.map(k => `
-    <button class="kid ${state.activeKid===k.id?'on':''}" data-kid="${k.id}"
-            style="${state.activeKid===k.id?`border-color:${colorOf(k).accent};color:${colorOf(k).dark}`:''}">
-      <span>${k.hasAvatarPhoto ? '📷' : esc(k.avatar||'🧒')}</span>
-      <span>${esc(k.name)}</span>
-    </button>`).join('')
-    + `<button class="kid plain" data-kid="__add" title="きょうだいを ふやす">＋👶</button>`
-    + `<button class="kid plain" data-kid="__settings">⚙️</button>`;
+function avatarHTML(kid, size){
+  const cls = size === 'lg' ? 'avatar lg' : size === 'md' ? 'avatar md' : 'avatar';
+  return `<span class="${cls}" data-kidav="${kid.id}">${kid.hasAvatarPhoto ? '' : esc(initial(kid.name))}</span>`;
+}
+function fillAvatars(root){
+  state.kids.filter(k => k.hasAvatarPhoto).forEach(async k => {
+    const src = await photoSrc('kid_' + k.id);
+    if(!src) return;
+    root.querySelectorAll(`[data-kidav="${k.id}"]`).forEach(el => { el.innerHTML = `<img src="${src}" alt="">`; });
+  });
 }
 
-function renderHero(){
-  const k = activeKid();
-  const box = $('#hero');
+function renderKidbar(){
+  const bar = $('#kidbar');
+  if(state.kids.length === 0){ bar.hidden = true; return; }
+  bar.hidden = false;
+  $('#kidbarIn').innerHTML = state.kids.map(k => `
+    <button class="kidtab ${state.activeKid===k.id?'on':''}" data-kid="${k.id}">
+      ${avatarHTML(k)}<span>${esc(k.name)}</span>
+    </button>`).join('')
+    + `<button class="kidtab add" data-kid="__add">${icon('userplus',18)}<span>追加</span></button>`;
+  fillAvatars($('#kidbarIn'));
+}
+
+function renderProfile(){
+  const k = activeKid(), box = $('#profile');
   if(!k){ box.innerHTML = ''; return; }
   const mine = state.cards.filter(c => c.kidId === k.id);
   const voiced = mine.filter(c => c.hasVoice).length;
   box.innerHTML = `
-    <div class="hero">
-      <div class="av" id="heroAv">${k.hasAvatarPhoto ? '' : esc(k.avatar||'🧒')}</div>
-      <div class="hinfo">
-        <div class="hname">${esc(k.name)}の ことば</div>
-        <div class="hage">🎂 いま ${esc(ageText(k.birth, todayISO()))}</div>
-        <div class="hsub">${esc(dateText(k.birth))} うまれ ・ ことば ${mine.length}こ ・ こえ ${voiced}こ</div>
+    <div class="profile">
+      ${avatarHTML(k, 'lg')}
+      <div>
+        <div class="p-name">${esc(k.name)}</div>
+        <div class="p-meta tnum">${esc(ageText(k.birth, todayISO()))}・${esc(dateText(k.birth))}生まれ</div>
+        <div class="p-count tnum">${mine.length}件の記録${voiced ? `・音声 ${voiced}件` : ''}</div>
       </div>
-      <button class="hedit" id="heroEdit" aria-label="へんしゅう">✏️</button>
     </div>`;
-  $('#heroEdit').onclick = () => openKidForm(k.id);
-  if(k.hasAvatarPhoto){
-    photoSrc('kid_' + k.id).then(src => {
-      const el = $('#heroAv');
-      if(src && el) el.innerHTML = `<img src="${src}" alt="">`;
-    });
-  }
+  fillAvatars(box);
 }
 
 function renderList(){
   const box = $('#list');
 
   if(state.kids.length === 0){
-    $('#count').textContent = ''; $('#sortBtn').style.visibility = 'hidden';
-    $('#tabs').style.display = 'none';
-    box.innerHTML = `<div class="empty">
-      <div class="face">👶</div>
-      <p>はじめまして！<br>まずは おこさまを とうろく してね。<br>
-      きょうだいは それぞれ 別のページになります。</p>
-      <button class="sample" id="firstKid">こどもを とうろくする</button>
-    </div>`;
+    $('#seg').hidden = true; $('#toolbar').hidden = true; $('#footnote').hidden = true;
+    box.innerHTML = `
+      <div class="empty">
+        <span class="e-ic">${icon('users',34)}</span>
+        <h2>お子さんを登録してください</h2>
+        <p>誕生日を登録すると、記録するたびに<br>そのときの月齢が自動で計算されます。<br>きょうだいはページを分けて管理できます。</p>
+        <div class="e-act"><button class="btn btn-primary" id="firstKid" style="max-width:260px;margin:0 auto">登録する</button></div>
+      </div>`;
     $('#firstKid').onclick = () => openKidForm(null);
     return;
   }
 
-  $('#tabs').style.display = 'flex';
-  const cards = visibleCards();
-  const k = activeKid();
-  $('#count').textContent = `${k ? k.name + 'の ことば ' : ''}${cards.length}こ`;
-  $('#sortBtn').textContent = state.sort === 'new' ? '🔽 あたらしい順' : '🔼 ふるい順';
+  const cards = visibleCards(), k = activeKid();
+  $('#seg').hidden = false; $('#toolbar').hidden = false; $('#footnote').hidden = false;
+  $('#count').textContent = `${cards.length}件`;
+  $('#sortBtn').innerHTML = `${icon('sort',15)}<span>${state.sort === 'new' ? '新しい順' : '古い順'}</span>`;
   $('#sortBtn').style.visibility = cards.length > 1 ? 'visible' : 'hidden';
 
   if(cards.length === 0){
-    box.innerHTML = `<div class="empty">
-      <div class="face">🫧</div>
-      <p>${esc(k ? k.name : '')}の ページは まだ まっさら。<br>
-      「＋」で かわいい言い間違いを のこそう！</p>
-      <button class="sample" id="addSample">サンプルを いれてみる</button>
-    </div>`;
+    box.innerHTML = `
+      <div class="empty">
+        <span class="e-ic">${icon('image',34)}</span>
+        <h2>まだ記録がありません</h2>
+        <p>右上の＋から、${esc(k.name)}の言い間違いを<br>記録してみましょう。</p>
+        <div class="e-act"><button class="btn-text" id="addSample">サンプルを追加する</button></div>
+      </div>`;
     $('#addSample').onclick = addSamples;
     return;
   }
 
-  box.innerHTML = state.view === 'grid' ? gridHTML(cards) : timelineHTML(cards);
-  box.querySelectorAll('[data-card]').forEach(el => {
-    el.onclick = () => openDetail(el.dataset.card);
-  });
-  // 写真は後から差し込む
+  box.innerHTML = state.view === 'grid' ? gridHTML(cards, k) : timelineHTML(cards, k);
+  box.querySelectorAll('[data-card]').forEach(el => { el.onclick = () => openDetail(el.dataset.card); });
   cards.filter(c => c.hasPhoto).forEach(async c => {
     const src = await photoSrc(c.id);
     if(!src) return;
     const slot = box.querySelector(`[data-photo="${c.id}"]`);
-    if(slot) slot.innerHTML = `<img src="${src}" alt="">`;
+    if(!slot) return;
+    // 一覧では音声バッジを写真の上に残す
+    const badge = (state.view === 'grid' && c.hasVoice) ? `<span class="badge-audio">${icon('mic',13)}</span>` : '';
+    slot.innerHTML = `<img src="${src}" alt="">` + badge;
   });
 }
 
-function gridHTML(cards){
-  const k = activeKid();
+function gridHTML(cards, k){
   return `<div class="grid">` + cards.map(c => {
-    const age = k ? ageTextShort(k.birth, c.date) : '';
     const head = c.said || c.about;
     const sub  = c.said ? c.about : '';
-    return `<button class="card" data-card="${c.id}" style="--tint:${tintOf(c.id)}">
-      ${c.hasVoice ? '<span class="voice">♪</span>' : ''}
-      <span class="thumb" data-photo="${c.id}">${c.hasPhoto ? '' : `<span class="em">${esc(c.emoji||'💬')}</span>`}</span>
-      <span class="said">${esc(head)}</span>
-      <span class="about">${sub ? '＝ ' + esc(sub) : '&nbsp;'}</span>
-      ${age ? `<span class="agechip">${esc(age)}</span>` : ''}
+    // 写真があれば写真、なければ言葉そのものをタイルの主役にする
+    return `<button class="card" data-card="${c.id}">
+      <span class="media" data-photo="${c.id}">
+        ${c.hasPhoto ? '' : `<span class="media-word">${esc(head)}</span>`}
+        ${c.hasVoice ? `<span class="badge-audio">${icon('mic',13)}</span>` : ''}
+      </span>
+      <span class="body">
+        ${c.hasPhoto ? `<span class="said">${esc(head)}</span>` : ''}
+        ${sub ? `<span class="about">${esc(sub)}</span>` : ''}
+        <span class="age tnum">${esc(k ? ageTextShort(k.birth, c.date) : '')}</span>
+      </span>
     </button>`;
   }).join('') + `</div>`;
 }
 
-function timelineHTML(cards){
-  const k = activeKid();
-  let html = `<div class="timeline">`, lastGroup = '';
+function timelineHTML(cards, k){
+  let html = '', group = null, open = false;
   cards.forEach(c => {
     const d = parseISO(c.date);
-    const group = d ? `${d.getFullYear()}年${d.getMonth()+1}月` : 'ひづけなし';
-    if(group !== lastGroup){ html += `<div class="tl-year">${esc(group)}</div>`; lastGroup = group; }
+    const g = d ? `${d.getFullYear()}年${d.getMonth()+1}月` : '日付なし';
+    if(g !== group){
+      if(open) html += `</div></section>`;
+      html += `<section class="tl-group"><div class="tl-head tnum">${esc(g)}</div><div class="tl-list">`;
+      group = g; open = true;
+    }
     const head = c.said || c.about;
-    html += `<button class="tl-item" data-card="${c.id}">
-      <span class="tl-thumb" data-photo="${c.id}">${c.hasPhoto ? '' : esc(c.emoji||'💬')}</span>
-      <span class="tl-body">
-        <span class="tl-said">「${esc(head)}」</span>
-        ${c.said && c.about ? `<span class="tl-about">ほんとうは「${esc(c.about)}」</span>` : ''}
-        <span class="tl-meta">${esc(k ? ageText(k.birth, c.date) : '')}</span>
+    html += `<button class="row" data-card="${c.id}">
+      <span class="row-thumb" data-photo="${c.id}">${c.hasPhoto ? '' : icon('image',20)}</span>
+      <span class="row-body">
+        <span class="row-title">${esc(head)}</span>
+        ${c.said && c.about ? `<span class="row-sub">${esc(c.about)}</span>` : ''}
+        <span class="row-meta tnum">
+          <span>${esc(k ? ageText(k.birth, c.date) : '')}</span>
+          ${c.hasVoice ? icon('mic',13) : ''}
+        </span>
       </span>
-      ${c.hasVoice ? '<span class="tl-voice">♪</span>' : ''}
+      <span class="row-chev">${icon('chevron',18)}</span>
     </button>`;
   });
-  return html + `</div>`;
+  if(open) html += `</div></section>`;
+  return html;
 }
 
-function render(){
-  applyTheme(activeKid());
-  renderKids(); renderHero(); renderList();
-}
+function render(){ renderKidbar(); renderProfile(); renderList(); }
 
-/* ══════════════════════════════════════════════════
+/* ==================================================================
    詳細
-   ══════════════════════════════════════════════════ */
+   ================================================================== */
+function sheetBar(title, opts){
+  const o = opts || {};
+  return `<div class="sheet-bar">
+    <button class="iconbtn" data-close aria-label="閉じる">${icon(o.back ? 'back' : 'close')}</button>
+    <h2>${esc(title)}</h2>
+    <span class="slot">${o.right || ''}</span>
+  </div>`;
+}
+
 function openDetail(id){
   const c = state.cards.find(x => x.id === id);
   if(!c) return;
   const k = kidById(c.kidId);
   const head = c.said || c.about;
 
-  $('#detailSheet').innerHTML = `
-    <div class="detail">
-      <div class="dphoto" id="dPhoto">${c.hasPhoto ? '' : `<span class="em">${esc(c.emoji||'💬')}</span>`}</div>
-      <div class="dsaid">「${esc(head)}」</div>
-      ${c.said && c.about ? `<div class="dlabel">ほんとうは</div><div class="dabout">${esc(c.about)}</div>` : ''}
-      <div class="ddate">📅 ${esc(dateText(c.date))}${k ? '　/　' + esc(ageText(k.birth, c.date)) : ''}</div>
-      ${c.note ? `<div class="dnote">${esc(c.note)}</div>` : ''}
+  $('#detailSheet').innerHTML =
+    sheetBar('記録', { right:`<button class="iconbtn" id="btnEdit" aria-label="編集">${icon('pencil')}</button>` }) +
+    `<div class="sheet-body flush">
+      <div class="d-media" data-photo="${c.id}">${c.hasPhoto ? '' : icon('image',36)}</div>
+      <div class="d-main">
+        <div class="d-said">${esc(head)}</div>
+        ${c.said && c.about ? `<div class="d-about">正しくは「${esc(c.about)}」</div>` : ''}
+        ${c.note ? `<div class="d-note">${esc(c.note)}</div>` : ''}
 
-      <div class="voicebox" id="voiceBox"></div>
+        <dl class="dl">
+          <div class="dl-row">
+            <dt>記録日</dt>
+            <dd class="tnum">${esc(dateText(c.date))}
+              ${k ? `<span class="sub">${esc(k.name)}　${esc(ageText(k.birth, c.date))}</span>` : ''}
+            </dd>
+          </div>
+          <div class="dl-row" id="voiceMeta" hidden>
+            <dt>録音</dt>
+            <dd class="tnum" id="voiceMetaVal"></dd>
+          </div>
+        </dl>
 
-      <div class="detail-actions">
-        <button class="btn-edit" id="btnEdit">✏️ なおす</button>
-        <button class="btn-del"  id="btnDel">🗑 けす</button>
+        <div class="audio" id="audioBox"></div>
+
+        <div class="form-actions">
+          <button class="btn btn-danger" id="btnDel">${icon('trash',18)}<span>この記録を削除</span></button>
+        </div>
       </div>
     </div>`;
 
   if(c.hasPhoto) photoSrc(c.id).then(src => {
-    const el = $('#dPhoto');
+    const el = $('#detailSheet').querySelector(`[data-photo="${c.id}"]`);
     if(src && el) el.innerHTML = `<img src="${src}" alt="">`;
   });
 
-  renderVoiceBox(c);
+  renderAudio(c);
   $('#btnEdit').onclick = () => { closeAll(); openCardForm(c.id); };
   $('#btnDel').onclick  = () => deleteCard(c.id);
-  $('#ovDetail').classList.add('on');
+  openOverlay('#ovDetail');
 }
 
-/** 録音した「そのとき」の月齢を出すのが このアプリの肝 */
-function renderVoiceBox(c){
-  const box = $('#voiceBox');
+/* 録音した時点の月齢を出すのがこのアプリの要 */
+function renderAudio(c){
+  const box = $('#audioBox');
   if(!box) return;
   const k = kidById(c.kidId);
+  const meta = $('#voiceMeta'), metaVal = $('#voiceMetaVal');
 
   if(c.hasVoice){
     const vd = c.voiceDate || c.date;
-    const stamp = k ? `
-      <div class="agestamp">
-        <div class="as-t">🎙 この こえは…</div>
-        <div class="as-a">${esc(ageText(k.birth, vd))} の こえ</div>
-        <div class="as-d">${esc(dateText(vd))} に ろくおん</div>
-      </div>` : '';
+    if(meta && metaVal){
+      meta.hidden = false;
+      metaVal.innerHTML = `${esc(k ? ageText(k.birth, vd) : '')}の声
+        <span class="sub">${esc(dateText(vd))}に録音</span>`;
+    }
     box.innerHTML = `
-      <div class="vtitle">🎤 ${esc(k ? k.name : '')}の こえ</div>
-      ${stamp}
-      <div id="waveSlot"></div>
-      <div class="vrow">
-        <button class="vbtn play" id="btnPlay">▶️ きいてみる</button>
-        <button class="vbtn ghost sm" id="btnReRec">とりなおす</button>
-      </div>`;
-    $('#btnPlay').onclick = () => playVoice(c.id);
+      <div class="player">
+        <button class="playbtn" id="btnPlay" aria-label="再生">${icon('play',18)}</button>
+        <span class="track"><i id="trackFill"></i></span>
+        <span class="time tnum" id="playTime">0:00</span>
+      </div>
+      <div class="actions"><button class="btn-text" id="btnReRec">録り直す</button></div>`;
+    $('#btnPlay').onclick = () => togglePlay(c.id);
     $('#btnReRec').onclick = () => startRecording(c.id);
   }else{
+    if(meta) meta.hidden = true;
     box.innerHTML = `
-      <div class="vtitle">🎤 こえも のこそう</div>
-      <div class="vrow"><button class="vbtn rec" id="btnRec">● ろくおんする</button></div>
-      <div class="rec-hint">「${esc(c.said || c.about)}」って<br>もういちど 言ってもらおう！<br>
-      <span style="opacity:.8">ろくおんした日の 月齢が いっしょに のこります</span></div>`;
+      <button class="btn btn-secondary" id="btnRec">${icon('mic',18)}<span>音声を録音</span></button>
+      <p class="note" style="text-align:left">録音した日の月齢もあわせて記録されます。</p>`;
     $('#btnRec').onclick = () => startRecording(c.id);
   }
 }
 
-/* ---------- 再生 ---------- */
+/* ── 再生 ─────────────────────────────────────────────── */
 let audioEl = null;
-async function playVoice(id){
+async function togglePlay(id){
+  const btn = $('#btnPlay'), fill = $('#trackFill'), time = $('#playTime');
+  if(audioEl && !audioEl.paused){
+    audioEl.pause();
+    if(btn) btn.innerHTML = icon('play',18);
+    return;
+  }
+  if(audioEl && audioEl.dataset.id === id){
+    audioEl.play().catch(() => toast('再生できませんでした'));
+    if(btn) btn.innerHTML = icon('pause',18);
+    return;
+  }
   const blob = await blobGet(S_VOICE, id);
-  if(!blob){ toast('こえが みつかりませんでした'); return; }
+  if(!blob){ toast('音声が見つかりませんでした'); return; }
   if(audioEl){ audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
-  audioEl = new Audio(URL.createObjectURL(blob));
+  // 以降は el を参照する。シートを閉じると audioEl は null になるため。
+  const el = new Audio(URL.createObjectURL(blob));
+  el.dataset.id = id;
+  audioEl = el;
 
-  const slot = $('#waveSlot'), btn = $('#btnPlay');
-  if(slot) slot.innerHTML = `<div class="wave play">${'<i></i>'.repeat(7)}</div>`;
-  if(btn) btn.textContent = '🔊 さいせいちゅう';
-  const done = () => {
-    if(slot) slot.innerHTML = '';
-    if(btn) btn.textContent = '▶️ きいてみる';
+  el.ontimeupdate = () => {
+    if(!fill || !time) return;
+    const dur = isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+    fill.style.width = dur ? `${(el.currentTime / dur) * 100}%` : '0%';
+    time.textContent = mmss(el.currentTime);
   };
-  audioEl.onended = done;
-  audioEl.onerror = () => { done(); toast('さいせいできませんでした'); };
-  audioEl.play().catch(() => { done(); toast('さいせいできませんでした'); });
+  el.onended = () => {
+    if(btn) btn.innerHTML = icon('play',18);
+    if(fill) fill.style.width = '0%';
+    if(time) time.textContent = '0:00';
+  };
+  el.onerror = () => toast('再生できませんでした');
+  el.play().then(() => { if(btn) btn.innerHTML = icon('pause',18); })
+           .catch(() => toast('再生できませんでした'));
 }
 
-/* ---------- 録音 ---------- */
+/* ── 録音 ─────────────────────────────────────────────── */
 let recorder = null, recStream = null, recTimer = null;
 const MAX_SEC = 20;
 
@@ -817,16 +882,13 @@ function pickMime(){
 
 async function startRecording(cardId){
   if(!navigator.mediaDevices || !window.MediaRecorder){
-    toast('このブラウザでは ろくおんできません');
+    toast('このブラウザでは録音できません');
     return;
   }
   let stream;
-  try{
-    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-  }catch(e){
-    toast('マイクの きょかが ひつようです🎤');
-    return;
-  }
+  try{ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+  catch(e){ toast('マイクの使用を許可してください'); return; }
+
   recStream = stream;
   const mime = pickMime();
   try{ recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
@@ -842,39 +904,39 @@ async function startRecording(cardId){
     if(blob.size > 0 && c){
       try{
         await blobPut(S_VOICE, cardId, blob);
-        c.hasVoice = true;
-        c.voiceDate = todayISO();          // ← 録音した日を残し、月齢を出せるようにする
-        save(); renderHero(); renderList(); renderVoiceBox(c);
+        c.hasVoice  = true;
+        c.voiceDate = todayISO();   // 録音日を保持し、その時点の月齢を出せるようにする
+        save(); renderProfile(); renderList(); renderAudio(c);
         const k = kidById(c.kidId);
-        toast(k ? `${ageText(k.birth, c.voiceDate)} の こえ、のこりました🎵` : 'こえを のこしました🎵');
+        toast(k ? `${ageText(k.birth, c.voiceDate)}の声を保存しました` : '音声を保存しました');
       }catch(e){
-        toast('ほぞんに しっぱいしました…');
-        renderVoiceBox(c);
+        toast('音声を保存できませんでした');
+        renderAudio(c);
       }
     }else if(c){
-      renderVoiceBox(c);
+      renderAudio(c);
     }
     recorder = null;
   };
 
   let sec = 0;
   const paint = () => {
-    const box = $('#voiceBox');
+    const box = $('#audioBox');
     if(!box) return;
     box.innerHTML = `
-      <div class="vtitle">🎤 ろくおんちゅう…</div>
-      <div class="rec-timer">${String(sec).padStart(2,'0')} / ${MAX_SEC}びょう</div>
-      <div class="wave">${'<i></i>'.repeat(7)}</div>
-      <div class="vrow"><button class="vbtn stop" id="btnStop">■ ていし</button></div>
-      <div class="rec-hint">言えたら「ていし」をおしてね</div>`;
+      <div class="audio-label">録音中</div>
+      <div class="recbar">
+        <span class="recdot"></span>
+        <span class="rectime tnum">${mmss(sec)} <span style="font-size:12px;color:var(--ink-3);font-weight:400">/ ${MAX_SEC}秒</span></span>
+        <button class="btn btn-primary btn-sm" id="btnStop">${icon('stop',14)}<span>停止</span></button>
+      </div>`;
     const s = $('#btnStop');
     if(s) s.onclick = () => { if(recorder && recorder.state !== 'inactive') recorder.stop(); };
   };
   paint();
   recorder.start();
   recTimer = setInterval(() => {
-    sec++;
-    paint();
+    sec++; paint();
     if(sec >= MAX_SEC && recorder && recorder.state !== 'inactive') recorder.stop();
   }, 1000);
 }
@@ -895,127 +957,110 @@ function abortRecording(){
 async function deleteCard(id){
   const c = state.cards.find(x => x.id === id);
   if(!c) return;
-  if(!confirm(`「${c.said || c.about}」を けしますか？\nこえと しゃしんも いっしょに きえます。`)) return;
+  if(!confirm(`「${c.said || c.about}」を削除しますか。\n写真と音声もあわせて削除されます。`)) return;
   await blobDel(S_VOICE, id);
   await blobDel(S_PHOTO, id);
   dropPhotoURL(id);
   state.cards = state.cards.filter(x => x.id !== id);
   save(); closeAll(); render();
-  toast('けしました');
+  toast('削除しました');
 }
 
-/* ══════════════════════════════════════════════════
-   ことばの ついか／へんしゅう
-   ══════════════════════════════════════════════════ */
+/* ==================================================================
+   記録の追加・編集
+   ================================================================== */
 function openCardForm(id){
   if(state.kids.length === 0){ openKidForm(null); return; }
   const c = id ? state.cards.find(x => x.id === id) : null;
   const editing = !!c;
   const draft = {
-    emoji: c ? (c.emoji || '💬') : '💬',
     kidId: c ? c.kidId : (state.activeKid || state.kids[0].id),
     date:  c ? c.date  : todayISO(),
-    photoBlob: null,                 // 新しく選んだ写真
-    photoState: c && c.hasPhoto ? 'keep' : 'none'   // keep | new | none
+    photoBlob: null,
+    photoState: c && c.hasPhoto ? 'keep' : 'none'
   };
 
-  $('#formSheet').innerHTML = `
-    <h2>${editing ? '✏️ なおす' : '💬 あたらしい ことば'}</h2>
-
-    <div class="field">
-      <label>ほんとうの ことば ＊（何についての ことば？）</label>
-      <input class="inp big" id="fAbout" placeholder="メロンパンナちゃん" maxlength="40" value="${esc(c ? c.about : '')}">
-      <div class="hint">みどり / メロンパンナちゃん のように、<br>お子さんが 言おうとしている ことばを いれてね</div>
-    </div>
-
-    <div class="field">
-      <label>こどもの いいかた</label>
-      <input class="inp big" id="fSaid" placeholder="めーちゃんちゃん" maxlength="40" value="${esc(c ? c.said : '')}">
-      <div class="hint">文字にできないときは からっぽでもOK。<br>あとで こえを ろくおん できます🎤</div>
-    </div>
-
-    <div class="field">
-      <label>しゃしん（任意）</label>
-      <div class="photobox" id="fPhotoBox">
-        <span class="ph-ico">📷</span>
-        <span class="ph-tx">タップして しゃしんを えらぶ</span>
+  $('#formSheet').innerHTML =
+    sheetBar(editing ? '記録を編集' : '新しい記録') +
+    `<div class="sheet-body">
+      <div class="field">
+        <label for="fAbout">正しい言葉</label>
+        <input class="input" id="fAbout" placeholder="メロンパンナちゃん" maxlength="40" value="${esc(c ? c.about : '')}">
+        <div class="help">何についての言葉かを入れてください。（例：みどり、メロンパンナちゃん）</div>
       </div>
-      <div class="photo-actions">
-        <button type="button" id="fPhotoPick">📷 しゃしんを えらぶ</button>
-        <button type="button" id="fPhotoClear">つかわない</button>
-      </div>
-      <div class="hint">しゃしんが ないときは 下の イラストが つかわれます</div>
-    </div>
 
-    <div class="field">
-      <label>イラスト</label>
-      <div class="emoji-pick">
-        <div class="emoji-cur" id="fEmojiCur">${esc(draft.emoji)}</div>
-        <div class="emoji-list" id="fEmojiList">
-          ${EMOJIS.map(e => `<button type="button" data-e="${e}" class="${e===draft.emoji?'on':''}">${e}</button>`).join('')}
+      <div class="field">
+        <label for="fSaid">子どもの言い方</label>
+        <input class="input" id="fSaid" placeholder="めーちゃんちゃん" maxlength="40" value="${esc(c ? c.said : '')}">
+        <div class="help">文字にしにくい場合は空欄のままでも保存できます。あとから音声を録音できます。</div>
+      </div>
+
+      <div class="field">
+        <label>写真</label>
+        <button type="button" class="picker" id="fPhotoBox">
+          ${icon('camera',26)}<span>写真を選択</span>
+        </button>
+        <div class="actions">
+          <button type="button" class="btn btn-quiet btn-sm" id="fPhotoPick">写真を選択</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="fPhotoClear">削除</button>
         </div>
       </div>
-    </div>
 
-    <div class="field">
-      <label>だれの ことば？</label>
-      <select class="inp" id="fKid">
-        ${state.kids.map(k => `<option value="${k.id}" ${k.id===draft.kidId?'selected':''}>${esc(k.avatar||'🧒')} ${esc(k.name)}</option>`).join('')}
-      </select>
-    </div>
+      <div class="field">
+        <label for="fKid">記録する子ども</label>
+        <select class="input" id="fKid">
+          ${state.kids.map(k => `<option value="${k.id}" ${k.id===draft.kidId?'selected':''}>${esc(k.name)}</option>`).join('')}
+        </select>
+      </div>
 
-    <div class="field">
-      <label>いつの ことば？</label>
-      <input class="inp" type="date" id="fDate" value="${esc(draft.date)}" max="${todayISO()}">
-      <div id="fAge" class="agepreview" style="margin-top:9px"></div>
-      <div class="hint">この日の 月齢が じどうで きろくされます</div>
-    </div>
+      <div class="field">
+        <label for="fDate">言った日</label>
+        <input class="input tnum" type="date" id="fDate" value="${esc(draft.date)}" max="${todayISO()}">
+        <div class="agenote tnum" id="fAge"></div>
+        <div class="help">この日の月齢が自動で記録されます。</div>
+      </div>
 
-    <div class="field">
-      <label>メモ（どんなときに言ったか など）</label>
-      <textarea class="inp" id="fNote" placeholder="おふろで うたいながら 言っていた🛁" maxlength="300">${esc(c ? c.note : '')}</textarea>
-    </div>
+      <div class="field">
+        <label for="fNote">メモ</label>
+        <textarea class="input" id="fNote" placeholder="お風呂で歌いながら言っていた" maxlength="300">${esc(c ? c.note : '')}</textarea>
+      </div>
 
-    <button class="submit" id="fSave">${editing ? 'ほぞんする' : 'たからばこに いれる'}</button>
-    <button class="submit sub" id="fCancel">やめる</button>`;
+      <div class="form-actions">
+        <button class="btn btn-primary" id="fSave">${editing ? '保存' : '記録する'}</button>
+      </div>
+    </div>`;
 
-  /* 写真 */
   const paintPhoto = src => {
-    const b = $('#fPhotoBox');
-    b.innerHTML = src ? `<img src="${src}" alt="">`
-      : `<span class="ph-ico">📷</span><span class="ph-tx">タップして しゃしんを えらぶ</span>`;
+    $('#fPhotoBox').innerHTML = src ? `<img src="${src}" alt="">` : `${icon('camera',26)}<span>写真を選択</span>`;
+    $('#fPhotoClear').hidden = !src;   // 写真がないときは削除を出さない
   };
+  paintPhoto(null);
   if(draft.photoState === 'keep') photoSrc(c.id).then(s => { if(s) paintPhoto(s); });
 
   const pick = () => $('#photoFile').click();
   $('#fPhotoBox').onclick = pick;
   $('#fPhotoPick').onclick = pick;
-  $('#fPhotoClear').onclick = () => {
-    draft.photoBlob = null; draft.photoState = 'none'; paintPhoto(null);
-  };
+  $('#fPhotoClear').onclick = () => { draft.photoBlob = null; draft.photoState = 'none'; paintPhoto(null); };
   $('#photoFile').onchange = async e => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     if(!f) return;
     try{
-      toast('しゃしんを よみこみちゅう…');
       const small = await shrinkImage(f, 1200, .82);
       draft.photoBlob = small; draft.photoState = 'new';
       paintPhoto(URL.createObjectURL(small));
-      toast('しゃしんを セットしました📷');
-    }catch(err){ toast('この しゃしんは つかえませんでした'); }
+    }catch(err){ toast('この写真は使用できませんでした'); }
   };
 
-  /* 年齢プレビュー */
   const updAge = () => {
     const k = kidById($('#fKid').value), el = $('#fAge'), d = $('#fDate').value;
-    if(!k || !d){ el.textContent = '—'; el.className = 'agepreview'; return; }
+    if(!k || !d){ el.textContent = '—'; el.className = 'agenote tnum'; return; }
     if(!calcAge(k.birth, d)){
-      el.textContent = 'たんじょうびより まえの日づけです';
-      el.className = 'agepreview warn';
+      el.textContent = '誕生日より前の日付です';
+      el.className = 'agenote tnum warn';
     }else{
-      el.textContent = `🎂 ${ageText(k.birth, d)}`;
-      el.className = 'agepreview';
+      el.textContent = `${k.name}　${ageText(k.birth, d)}`;
+      el.className = 'agenote tnum';
     }
   };
   updAge();
@@ -1023,30 +1068,18 @@ function openCardForm(id){
   $('#fDate').onchange = updAge;
   $('#fDate').oninput  = updAge;
 
-  $('#fEmojiList').onclick = e => {
-    const b = e.target.closest('button[data-e]');
-    if(!b) return;
-    draft.emoji = b.dataset.e;
-    $('#fEmojiCur').textContent = draft.emoji;
-    $('#fEmojiList').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  };
-
-  $('#fCancel').onclick = closeAll;
   $('#fSave').onclick = async () => {
-    const about = $('#fAbout').value.trim();
-    const said  = $('#fSaid').value.trim();
-    if(!about && !said){ toast('ことばを いれてね'); $('#fAbout').focus(); return; }
+    const about = $('#fAbout').value.trim(), said = $('#fSaid').value.trim();
+    if(!about && !said){ toast('言葉を入力してください'); $('#fAbout').focus(); return; }
 
-    const kidId = $('#fKid').value;
-    const date  = $('#fDate').value || todayISO();
+    const kidId = $('#fKid').value, date = $('#fDate').value || todayISO();
     const k = kidById(kidId);
-    if(k && !calcAge(k.birth, date)){ toast('たんじょうびより あとの日を えらんでね'); return; }
+    if(k && !calcAge(k.birth, date)){ toast('誕生日より後の日付を選んでください'); return; }
 
-    const data = { about, said, emoji: draft.emoji, note: $('#fNote').value.trim(), kidId, date };
+    const data = { about, said, note: $('#fNote').value.trim(), kidId, date };
     let target = c;
-    if(c){
-      Object.assign(c, data);
-    }else{
+    if(c){ Object.assign(c, data); }
+    else{
       target = { id: uid(), hasVoice:false, hasPhoto:false, createdAt: Date.now(), ...data };
       state.cards.push(target);
     }
@@ -1056,7 +1089,7 @@ function openCardForm(id){
         await blobPut(S_PHOTO, target.id, draft.photoBlob);
         dropPhotoURL(target.id);
         target.hasPhoto = true;
-      }catch(e){ toast('しゃしんの ほぞんに しっぱいしました'); }
+      }catch(e){ toast('写真を保存できませんでした'); }
     }else if(draft.photoState === 'none' && target.hasPhoto){
       await blobDel(S_PHOTO, target.id);
       dropPhotoURL(target.id);
@@ -1065,108 +1098,85 @@ function openCardForm(id){
 
     state.activeKid = kidId;
     save(); closeAll(); render();
-    if(c){ toast('なおしました✏️'); }
-    else{
-      toast('たからばこに いれました💛');
-      setTimeout(() => openDetail(target.id), 300);   // つづけて 録音できるように
-    }
+    if(c){ toast('保存しました'); }
+    else{ toast('記録しました'); setTimeout(() => openDetail(target.id), 260); }
   };
 
-  $('#ovForm').classList.add('on');
-  if(!editing) setTimeout(() => $('#fAbout').focus(), 260);
+  openOverlay('#ovForm');
+  if(!editing) setTimeout(() => $('#fAbout').focus(), 240);
 }
 
-/* ══════════════════════════════════════════════════
-   きょうだいの ページ（こどもの とうろく）
-   ══════════════════════════════════════════════════ */
-const AVATARS = ['🧒','👦','👧','👶','🐣','🐥','🦖','🐰','🐻','🐱','🐶','🌟'];
-
+/* ==================================================================
+   子どもの登録（きょうだいごとのページ）
+   ================================================================== */
 function openKidSettings(){
-  $('#kidSheet').innerHTML = `
-    <h2>👨‍👩‍👧 きょうだいの ページ</h2>
-    ${state.kids.map(k => `
-      <div class="kid-row">
-        <span class="av" data-avatar="${k.id}" style="background:${colorOf(k).soft}">${k.hasAvatarPhoto ? '' : esc(k.avatar||'🧒')}</span>
-        <span class="info">
-          <span class="nm">${esc(k.name)}</span>
-          <span class="bd">${esc(dateText(k.birth))} うまれ<br>いま ${esc(ageText(k.birth, todayISO()))}</span>
-        </span>
-        <button class="edit" data-edit="${k.id}">なおす</button>
-      </div>`).join('') || '<p style="text-align:center;color:var(--ink-soft);font-weight:700;font-size:.88rem;padding:10px 0 16px">まだ とうろくが ありません</p>'}
-    <button class="submit" id="kAdd">＋ きょうだいを ふやす</button>
-    <button class="submit sub" id="kClose">とじる</button>`;
-
-  state.kids.filter(k => k.hasAvatarPhoto).forEach(async k => {
-    const src = await photoSrc('kid_' + k.id);
-    const el = $('#kidSheet').querySelector(`[data-avatar="${k.id}"]`);
-    if(src && el) el.innerHTML = `<img src="${src}" alt="">`;
-  });
+  $('#kidSheet').innerHTML =
+    sheetBar('きょうだいのページ') +
+    `<div class="sheet-body">
+      <div class="list">
+        ${state.kids.map(k => `
+          <button class="list-item" data-edit="${k.id}">
+            ${avatarHTML(k,'md')}
+            <span class="li-body">
+              <span class="li-t">${esc(k.name)}</span>
+              <span class="li-s tnum">${esc(dateText(k.birth))}生まれ・${esc(ageText(k.birth, todayISO()))}</span>
+            </span>
+            <span class="row-chev">${icon('chevron',18)}</span>
+          </button>`).join('') || '<div style="padding:20px;text-align:center;color:var(--ink-3);font-size:13px">登録がありません</div>'}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="kAdd">${icon('userplus',18)}<span>子どもを追加</span></button>
+      </div>
+    </div>`;
+  fillAvatars($('#kidSheet'));
   $('#kidSheet').querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => openKidForm(b.dataset.edit); });
   $('#kAdd').onclick = () => openKidForm(null);
-  $('#kClose').onclick = closeAll;
-  $('#ovKid').classList.add('on');
+  openOverlay('#ovKid');
 }
 
 function openKidForm(id){
   const k = id ? kidById(id) : null;
-  const draft = {
-    avatar: k ? (k.avatar||'🧒') : '🧒',
-    color:  k ? (k.color || 'pink') : COLORS[state.kids.length % COLORS.length].id,
-    photoBlob: null,
-    photoState: k && k.hasAvatarPhoto ? 'keep' : 'none'
-  };
+  const draft = { photoBlob:null, photoState: k && k.hasAvatarPhoto ? 'keep' : 'none' };
 
-  $('#kidSheet').innerHTML = `
-    <h2>${k ? '✏️ こどもの じょうほう' : '👶 きょうだいの ページを つくる'}</h2>
-
-    <div class="field">
-      <label>なまえ ＊</label>
-      <input class="inp" id="kName" placeholder="はると" maxlength="12" value="${esc(k ? k.name : '')}">
-    </div>
-
-    <div class="field">
-      <label>たんじょうび ＊</label>
-      <input class="inp" type="date" id="kBirth" value="${esc(k ? k.birth : '')}" max="${todayISO()}">
-      <div id="kAge" class="agepreview" style="margin-top:9px"></div>
-      <div class="hint">ことばを のこすたびに、この日から<br>「生後 何年何ヶ月何日」を じどうけいさん します</div>
-    </div>
-
-    <div class="field">
-      <label>アイコン（しゃしんでも OK）</label>
-      <div class="photobox" id="kPhotoBox" style="height:120px">
-        <span class="ph-ico">📷</span>
-        <span class="ph-tx">タップして しゃしんを えらぶ</span>
-      </div>
-      <div class="photo-actions">
-        <button type="button" id="kPhotoClear">しゃしんを つかわない</button>
-      </div>
-      <div class="emoji-pick" style="margin-top:10px">
-        <div class="emoji-cur" id="kEmojiCur">${esc(draft.avatar)}</div>
-        <div class="emoji-list" id="kEmojiList">
-          ${AVATARS.map(e => `<button type="button" data-e="${e}" class="${e===draft.avatar?'on':''}">${e}</button>`).join('')}
+  $('#kidSheet').innerHTML =
+    sheetBar(k ? '子どもの情報' : '子どもを登録', { back: !!state.kids.length }) +
+    `<div class="sheet-body">
+      <div class="field" style="text-align:center">
+        <button type="button" class="picker sq" id="kPhotoBox" style="margin:0 auto">${icon('camera',22)}</button>
+        <div class="actions" style="justify-content:center">
+          <button type="button" class="btn btn-quiet btn-sm" id="kPhotoPick">写真を選択</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="kPhotoClear">削除</button>
         </div>
       </div>
-    </div>
 
-    <div class="field">
-      <label>ページの いろ</label>
-      <div class="colors" id="kColors">
-        ${COLORS.map(cl => `<button type="button" data-c="${cl.id}" class="${cl.id===draft.color?'on':''}" style="background:${cl.accent}"></button>`).join('')}
+      <div class="field">
+        <label for="kName">名前</label>
+        <input class="input" id="kName" placeholder="はると" maxlength="12" value="${esc(k ? k.name : '')}">
       </div>
-    </div>
 
-    <button class="submit" id="kSave">${k ? 'ほぞんする' : 'ページを つくる'}</button>
-    ${k ? '<button class="submit sub" id="kDel" style="color:#D93B3B">このページを けす</button>' : ''}
-    <button class="submit sub" id="kCancel">${state.kids.length ? 'やめる' : 'あとで'}</button>`;
+      <div class="field">
+        <label for="kBirth">誕生日</label>
+        <input class="input tnum" type="date" id="kBirth" value="${esc(k ? k.birth : '')}" max="${todayISO()}">
+        <div class="agenote tnum" id="kAge"></div>
+        <div class="help">記録するたびに、この日から「何歳何か月何日」を自動で計算します。</div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="kSave">${k ? '保存' : '登録する'}</button>
+        ${k ? `<button class="btn btn-danger" id="kDel">${icon('trash',18)}<span>このページを削除</span></button>` : ''}
+      </div>
+    </div>`;
 
   const paintPhoto = src => {
-    const b = $('#kPhotoBox');
-    b.innerHTML = src ? `<img src="${src}" alt="">`
-      : `<span class="ph-ico">📷</span><span class="ph-tx">タップして しゃしんを えらぶ</span>`;
+    $('#kPhotoBox').innerHTML = src ? `<img src="${src}" alt="">` : icon('camera',22);
+    $('#kPhotoClear').hidden = !src;
   };
+  paintPhoto(null);
   if(draft.photoState === 'keep') photoSrc('kid_' + k.id).then(s => { if(s) paintPhoto(s); });
 
-  $('#kPhotoBox').onclick = () => $('#avatarFile').click();
+  const pick = () => $('#avatarFile').click();
+  $('#kPhotoBox').onclick = pick;
+  $('#kPhotoPick').onclick = pick;
   $('#kPhotoClear').onclick = () => { draft.photoBlob = null; draft.photoState = 'none'; paintPhoto(null); };
   $('#avatarFile').onchange = async e => {
     const f = e.target.files && e.target.files[0];
@@ -1176,47 +1186,31 @@ function openKidForm(id){
       const small = await shrinkImage(f, 500, .85);
       draft.photoBlob = small; draft.photoState = 'new';
       paintPhoto(URL.createObjectURL(small));
-    }catch(err){ toast('この しゃしんは つかえませんでした'); }
+    }catch(err){ toast('この写真は使用できませんでした'); }
   };
 
   const updAge = () => {
     const el = $('#kAge'), v = $('#kBirth').value;
-    if(!v){ el.textContent = '—'; el.className = 'agepreview'; return; }
-    if(!calcAge(v, todayISO())){ el.textContent = 'みらいの日づけです'; el.className = 'agepreview warn'; }
-    else { el.textContent = `🎂 いま ${ageText(v, todayISO())}`; el.className = 'agepreview'; }
+    if(!v){ el.textContent = '—'; el.className = 'agenote tnum'; return; }
+    if(!calcAge(v, todayISO())){ el.textContent = '未来の日付です'; el.className = 'agenote tnum warn'; }
+    else{ el.textContent = `現在 ${ageText(v, todayISO())}`; el.className = 'agenote tnum'; }
   };
   updAge();
   $('#kBirth').onchange = updAge;
   $('#kBirth').oninput  = updAge;
 
-  $('#kEmojiList').onclick = e => {
-    const b = e.target.closest('button[data-e]');
-    if(!b) return;
-    draft.avatar = b.dataset.e;
-    $('#kEmojiCur').textContent = draft.avatar;
-    $('#kEmojiList').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  };
-  $('#kColors').onclick = e => {
-    const b = e.target.closest('button[data-c]');
-    if(!b) return;
-    draft.color = b.dataset.c;
-    $('#kColors').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  };
-
-  $('#kCancel').onclick = () => state.kids.length ? openKidSettings() : closeAll();
   if($('#kDel')) $('#kDel').onclick = () => deleteKid(k.id);
 
   $('#kSave').onclick = async () => {
     const name = $('#kName').value.trim(), birth = $('#kBirth').value;
-    if(!name){ toast('なまえを いれてね'); $('#kName').focus(); return; }
-    if(!birth){ toast('たんじょうびを いれてね'); return; }
-    if(!calcAge(birth, todayISO())){ toast('きょうより まえの日を えらんでね'); return; }
+    if(!name){ toast('名前を入力してください'); $('#kName').focus(); return; }
+    if(!birth){ toast('誕生日を入力してください'); return; }
+    if(!calcAge(birth, todayISO())){ toast('今日より前の日付を選んでください'); return; }
 
     let target = k;
-    if(k){
-      k.name = name; k.birth = birth; k.avatar = draft.avatar; k.color = draft.color;
-    }else{
-      target = { id: uid(), name, birth, avatar: draft.avatar, color: draft.color, hasAvatarPhoto:false };
+    if(k){ k.name = name; k.birth = birth; }
+    else{
+      target = { id: uid(), name, birth, hasAvatarPhoto:false };
       state.kids.push(target);
       state.activeKid = target.id;
     }
@@ -1224,18 +1218,18 @@ function openKidForm(id){
     const pid = 'kid_' + target.id;
     if(draft.photoState === 'new' && draft.photoBlob){
       try{ await blobPut(S_PHOTO, pid, draft.photoBlob); dropPhotoURL(pid); target.hasAvatarPhoto = true; }
-      catch(e){ toast('しゃしんの ほぞんに しっぱいしました'); }
+      catch(e){ toast('写真を保存できませんでした'); }
     }else if(draft.photoState === 'none' && target.hasAvatarPhoto){
       await blobDel(S_PHOTO, pid); dropPhotoURL(pid); target.hasAvatarPhoto = false;
     }
 
     save(); render();
     if(k && state.kids.length > 1) openKidSettings(); else closeAll();
-    toast(k ? 'ほぞんしました' : `${name}の ページを つくりました🎉`);
+    toast(k ? '保存しました' : `${name}のページを作成しました`);
   };
 
-  $('#ovKid').classList.add('on');
-  if(!k) setTimeout(() => $('#kName').focus(), 260);
+  openOverlay('#ovKid');
+  if(!k) setTimeout(() => $('#kName').focus(), 240);
 }
 
 async function deleteKid(id){
@@ -1243,8 +1237,8 @@ async function deleteKid(id){
   if(!k) return;
   const mine = state.cards.filter(c => c.kidId === id);
   const msg = mine.length
-    ? `${k.name}の ページと、きろくした ${mine.length}この ことば（こえ・しゃしんも）を ぜんぶ けしますか？`
-    : `${k.name}の ページを けしますか？`;
+    ? `${k.name}のページと、${mine.length}件の記録（写真・音声を含む）をすべて削除しますか。`
+    : `${k.name}のページを削除しますか。`;
   if(!confirm(msg)) return;
 
   for(const c of mine){
@@ -1260,49 +1254,57 @@ async function deleteKid(id){
   if(state.activeKid === id) state.activeKid = state.kids[0] ? state.kids[0].id : null;
   save(); render();
   state.kids.length ? openKidSettings() : closeAll();
-  toast('けしました');
+  toast('削除しました');
 }
 
-/* ══════════════════════════════════════════════════
-   せってい・バックアップ
-   ══════════════════════════════════════════════════ */
+/* ==================================================================
+   設定・バックアップ
+   ================================================================== */
 function openMenu(){
   const voiced = state.cards.filter(c => c.hasVoice).length;
   const photos = state.cards.filter(c => c.hasPhoto).length;
-  $('#menuSheet').innerHTML = `
-    <h2>⚙️ せってい</h2>
-    <button class="menu-item" id="mKids">
-      <span class="mi-ico">👨‍👩‍👧</span>
-      <span class="mi-tx"><span class="mi-t">きょうだいの ページ</span>
-      <span class="mi-s">${state.kids.length}にん とうろくずみ</span></span>
-    </button>
-    <button class="menu-item" id="mExport">
-      <span class="mi-ico">💾</span>
-      <span class="mi-tx"><span class="mi-t">バックアップ（書き出し）</span>
-      <span class="mi-s">ことば ${state.cards.length}こ・こえ ${voiced}こ・しゃしん ${photos}まい を 1つのファイルに</span></span>
-    </button>
-    <button class="menu-item" id="mImport">
-      <span class="mi-ico">📥</span>
-      <span class="mi-tx"><span class="mi-t">ふくげん（読み込み）</span>
-      <span class="mi-s">バックアップファイルから もどす</span></span>
-    </button>
-    <button class="menu-item" id="mSample">
-      <span class="mi-ico">✨</span>
-      <span class="mi-tx"><span class="mi-t">サンプルを いれる</span>
-      <span class="mi-s">つかいかたの れいを 3つ ついか</span></span>
-    </button>
-    <button class="submit sub" id="mClose">とじる</button>
-    <p class="footer-note" style="margin-top:14px">
-      データは この端末の ブラウザだけに 保存されます。<br>
-      サーバーには 何も 送られません。
-    </p>`;
+  $('#menuSheet').innerHTML =
+    sheetBar('設定') +
+    `<div class="sheet-body">
+      <div class="list">
+        <button class="list-item" id="mKids">
+          <span class="li-ic">${icon('users')}</span>
+          <span class="li-body"><span class="li-t">きょうだいのページ</span>
+          <span class="li-s">${state.kids.length}人を登録中</span></span>
+          <span class="row-chev">${icon('chevron',18)}</span>
+        </button>
+      </div>
+
+      <div class="section-label">データ</div>
+      <div class="list">
+        <button class="list-item" id="mExport">
+          <span class="li-ic">${icon('upload')}</span>
+          <span class="li-body"><span class="li-t">バックアップを書き出す</span>
+          <span class="li-s tnum">記録 ${state.cards.length}件・音声 ${voiced}件・写真 ${photos}枚</span></span>
+        </button>
+        <button class="list-item" id="mImport">
+          <span class="li-ic">${icon('download')}</span>
+          <span class="li-body"><span class="li-t">バックアップから復元</span>
+          <span class="li-s">現在のデータに追加されます</span></span>
+        </button>
+        <button class="list-item" id="mSample">
+          <span class="li-ic">${icon('plus')}</span>
+          <span class="li-body"><span class="li-t">サンプルを追加</span>
+          <span class="li-s">使い方の例を3件追加します</span></span>
+        </button>
+      </div>
+
+      <p class="note">
+        データはこの端末のブラウザ内にのみ保存され、サーバーには送信されません。
+        ブラウザのデータを消去すると記録も削除されるため、機種変更の前にバックアップしてください。
+      </p>
+    </div>`;
 
   $('#mKids').onclick   = () => { closeAll(); openKidSettings(); };
   $('#mExport').onclick = exportData;
   $('#mImport').onclick = () => $('#importFile').click();
   $('#mSample').onclick = () => { closeAll(); addSamples(); };
-  $('#mClose').onclick  = closeAll;
-  $('#ovMenu').classList.add('on');
+  openOverlay('#ovMenu');
 }
 
 function blobToDataURL(blob){
@@ -1318,17 +1320,11 @@ async function dataURLToBlob(url){
 }
 
 async function exportData(){
-  toast('じゅんびちゅう…');
+  toast('書き出しています…');
   const voices = {}, photos = {};
   for(const c of state.cards){
-    if(c.hasVoice){
-      const b = await blobGet(S_VOICE, c.id);
-      if(b) voices[c.id] = await blobToDataURL(b);
-    }
-    if(c.hasPhoto){
-      const b = await blobGet(S_PHOTO, c.id);
-      if(b) photos[c.id] = await blobToDataURL(b);
-    }
+    if(c.hasVoice){ const b = await blobGet(S_VOICE, c.id); if(b) voices[c.id] = await blobToDataURL(b); }
+    if(c.hasPhoto){ const b = await blobGet(S_PHOTO, c.id); if(b) photos[c.id] = await blobToDataURL(b); }
   }
   for(const k of state.kids){
     if(!k.hasAvatarPhoto) continue;
@@ -1342,11 +1338,10 @@ async function exportData(){
   const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  // ファイル名はASCIIに（端末やアプリによって日本語名が化けるため）
-  a.download = `kotoba-takarabako_${todayISO()}.json`;
+  a.download = `kotoba-takarabako_${todayISO()}.json`;   // 日本語名は環境により文字化けするためASCII
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  toast('バックアップを 書き出しました💾');
+  toast('バックアップを書き出しました');
 }
 
 $('#importFile').onchange = async e => {
@@ -1356,7 +1351,7 @@ $('#importFile').onchange = async e => {
   try{
     const data = JSON.parse(await file.text());
     if(data.app !== 'kotoba-takarabako' || !Array.isArray(data.cards)) throw new Error('format');
-    if(!confirm('バックアップから ふくげんします。\nいまの データに 追加されます。よろしいですか？')) return;
+    if(!confirm('バックアップから復元します。現在のデータに追加されます。よろしいですか。')) return;
 
     const kidMap = {};
     for(const k of (data.kids || [])){
@@ -1364,7 +1359,7 @@ $('#importFile').onchange = async e => {
       if(same){ kidMap[k.id] = same.id; continue; }
       const nid = uid();
       kidMap[k.id] = nid;
-      const nk = { ...k, id:nid, hasAvatarPhoto:false };
+      const nk = { id:nid, name:k.name, birth:k.birth, hasAvatarPhoto:false };
       const av = data.photos && data.photos['kid_' + k.id];
       if(av){
         const b = await dataURLToBlob(av);
@@ -1377,8 +1372,9 @@ $('#importFile').onchange = async e => {
     for(const c of data.cards){
       const nid = uid();
       const card = { ...c, id:nid, kidId: kidMap[c.kidId] || c.kidId, hasVoice:false, hasPhoto:false };
-      if(card.said === undefined && card.wrong !== undefined){ card.said = card.wrong; delete card.wrong; }
+      if(card.said  === undefined && card.wrong !== undefined){ card.said  = card.wrong; delete card.wrong; }
       if(card.about === undefined && card.right !== undefined){ card.about = card.right; delete card.right; }
+      delete card.emoji;
 
       const v = data.voices && data.voices[c.id];
       if(v){ const b = await dataURLToBlob(v); if(b){ await blobPut(S_VOICE, nid, b); card.hasVoice = true; } }
@@ -1389,83 +1385,80 @@ $('#importFile').onchange = async e => {
     }
     if(!state.activeKid && state.kids[0]) state.activeKid = state.kids[0].id;
     save(); closeAll(); render();
-    toast(`${added}こ ふくげんしました📥`);
+    toast(`${added}件を復元しました`);
   }catch(err){
-    toast('よみこめませんでした…');
+    toast('読み込めませんでした');
   }
 };
 
-/* ---------- サンプル ---------- */
 function addSamples(){
   if(state.kids.length === 0){ openKidForm(null); return; }
   const kid = state.activeKid || state.kids[0].id;
-  const k = kidById(kid);
   const d = todayISO();
   [
-    { about:'みどり',              said:'ウービー',       emoji:'🟢', note:'みどり色のものを 見つけるたびに ずっと こう言っていた。' },
-    { about:'メロンパンナちゃん',  said:'めーちゃんちゃん', emoji:'🍈', note:'アンパンマンを 見ながら 大よろこびで よんでいた。' },
-    { about:'とうもろこし',        said:'とうもころし',   emoji:'🌽', note:'ゆびさして 大よろこびで さけんでいた。' }
+    { about:'みどり',             said:'ウービー',        note:'緑色のものを見つけるたびに、ずっとこう言っていた。' },
+    { about:'メロンパンナちゃん', said:'めーちゃんちゃん', note:'アンパンマンを見ながら大よろこびで呼んでいた。' },
+    { about:'とうもろこし',       said:'とうもころし',     note:'指をさして、大きな声で言っていた。' }
   ].forEach(s => {
     state.cards.push({ id: uid(), kidId: kid, date: d, hasVoice:false, hasPhoto:false, createdAt: Date.now(), ...s });
   });
   save(); render();
-  toast(`${k ? k.name + 'の ' : ''}サンプルを 3つ いれました✨`);
+  toast('サンプルを3件追加しました');
 }
 
-/* ══════════════════════════════════════════════════
-   画面まわり
-   ══════════════════════════════════════════════════ */
+/* ==================================================================
+   画面制御
+   ================================================================== */
+function openOverlay(sel){
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('on'));
+  $(sel).classList.add('on');
+}
 function closeAll(){
   abortRecording();
-  if(audioEl){ audioEl.pause(); audioEl = null; }
+  if(audioEl){
+    audioEl.ontimeupdate = audioEl.onended = audioEl.onerror = null;
+    audioEl.pause();
+    audioEl = null;
+  }
   document.querySelectorAll('.overlay').forEach(o => o.classList.remove('on'));
 }
 
 document.querySelectorAll('.overlay').forEach(o => {
-  o.addEventListener('click', e => { if(e.target === o) closeAll(); });
+  o.addEventListener('click', e => {
+    if(e.target === o) closeAll();
+    if(e.target.closest('[data-close]')){
+      // 子ども登録画面から戻るときは一覧に戻す
+      if(o.id === 'ovKid' && state.kids.length && $('#kSave')) openKidSettings();
+      else closeAll();
+    }
+  });
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAll(); });
 
-$('#kids').onclick = e => {
+$('#kidbarIn').onclick = e => {
   const b = e.target.closest('[data-kid]');
   if(!b) return;
-  if(b.dataset.kid === '__settings'){ openMenu(); return; }
   if(b.dataset.kid === '__add'){ openKidForm(null); return; }
   state.activeKid = b.dataset.kid;
   save(); render();
 };
-
-document.querySelectorAll('.tab').forEach(t => {
-  t.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
-    t.classList.add('on');
-    state.view = t.dataset.view;
-    renderList();
-  };
-});
-
-$('#sortBtn').onclick = () => {
-  state.sort = state.sort === 'new' ? 'old' : 'new';
-  save(); renderList();
+$('#seg').onclick = e => {
+  const b = e.target.closest('button[data-view]');
+  if(!b) return;
+  $('#seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  state.view = b.dataset.view;
+  renderList();
 };
+$('#sortBtn').onclick = () => { state.sort = state.sort === 'new' ? 'old' : 'new'; save(); renderList(); };
+$('#btnAdd').onclick = () => openCardForm(null);
+$('#btnSettings').onclick = () => openMenu();
 
-$('#fab').onclick = () => openCardForm(null);
-
-(function bg(){
-  const marks = ['💬','🎵','⭐️','🍓','🧸','🌸','☁️','🎈'];
-  let html = '';
-  for(let i = 0; i < 14; i++){
-    const s = 22 + Math.random() * 34;
-    html += `<span style="left:${Math.random()*95}%;top:${Math.random()*95}%;
-      font-size:${s}px;animation-duration:${5 + Math.random()*5}s;
-      animation-delay:${-Math.random()*5}s">${marks[i % marks.length]}</span>`;
-  }
-  $('#bg').innerHTML = html;
-})();
+$('#btnSettings').innerHTML = icon('settings');
+$('#btnAdd').innerHTML = icon('plus', 22);
 
 load();
 render();
-if(state.kids.length === 0) setTimeout(() => openKidForm(null), 500);
+if(state.kids.length === 0) setTimeout(() => openKidForm(null), 400);
 </script>
 </body>
 </html>
