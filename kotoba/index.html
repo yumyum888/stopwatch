@@ -50,6 +50,8 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
   .ic{display:block;flex:none;}
   .tnum{font-variant-numeric:tabular-nums;}
+  /* display を指定したクラス（.btn など）に hidden が負けないようにする */
+  [hidden]{display:none !important;}
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important;}
@@ -292,6 +294,17 @@
   .picker img{width:100%;height:100%;object-fit:cover;display:block;}
   .picker.sq{aspect-ratio:1;max-width:120px;max-height:120px;border-radius:50%;}
 
+  /* 子どもの識別色（アクセント色とは別レイヤー） */
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;}
+  .swatches button{
+    width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .12s;
+  }
+  .swatches button .ic{opacity:0;}
+  .swatches button.on .ic{opacity:1;}
+  .swatches button.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 0 0 2px var(--ink);}
+
   .actions{display:flex;gap:var(--s2);margin-top:var(--s2);}
   .form-actions{margin-top:var(--s6);display:flex;flex-direction:column;gap:var(--s2);}
 
@@ -426,7 +439,12 @@ function load(){
       if(c.about === undefined && c.right !== undefined){ c.about = c.right; delete c.right; }
       delete c.emoji;
     });
-    state.kids.forEach(k => { delete k.color; delete k.avatar; });
+    state.kids.forEach((k, i) => {
+      delete k.avatar;                                            // 旧バージョンの絵文字アイコンは破棄
+      if(!KID_COLORS.some(c => c.id === k.color)){                // 未設定・旧テーマ色は割り当て直す
+        k.color = KID_COLORS[i % KID_COLORS.length].id;
+      }
+    });
     if(!state.kids.some(k => k.id === state.activeKid)){
       state.activeKid = state.kids[0] ? state.kids[0].id : null;
     }
@@ -504,6 +522,18 @@ function toast(msg){
   toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
 }
 const initial = name => (name || '').trim().slice(0, 1) || '子';
+
+/* 子どもの識別色。
+   操作を表すアクセント色（--accent）とは別レイヤーで、アバターの識別だけに使う。
+   文字色とのコントラストはすべて 5.0:1 以上（WCAG AA）。 */
+const KID_COLORS = [
+  { id:'rose',   bg:'#F7DFE5', ink:'#94405A' },
+  { id:'blue',   bg:'#D9E8F6', ink:'#31648C' },
+  { id:'amber',  bg:'#F8E5C7', ink:'#835819' },
+  { id:'violet', bg:'#E3DCF2', ink:'#5F4F95' },
+  { id:'olive',  bg:'#E5E8C4', ink:'#5C6328' },
+];
+const kidColor = k => KID_COLORS.find(c => c.id === (k && k.color)) || KID_COLORS[0];
 
 /* ── 月齢の計算 ───────────────────────────────────────── */
 function parseISO(s){
@@ -604,7 +634,9 @@ function visibleCards(){
 
 function avatarHTML(kid, size){
   const cls = size === 'lg' ? 'avatar lg' : size === 'md' ? 'avatar md' : 'avatar';
-  return `<span class="${cls}" data-kidav="${kid.id}">${kid.hasAvatarPhoto ? '' : esc(initial(kid.name))}</span>`;
+  const c = kidColor(kid);
+  const style = kid.hasAvatarPhoto ? '' : ` style="background:${c.bg};color:${c.ink}"`;
+  return `<span class="${cls}" data-kidav="${kid.id}"${style}>${kid.hasAvatarPhoto ? '' : esc(initial(kid.name))}</span>`;
 }
 function fillAvatars(root){
   state.kids.filter(k => k.hasAvatarPhoto).forEach(async k => {
@@ -1136,7 +1168,11 @@ function openKidSettings(){
 
 function openKidForm(id){
   const k = id ? kidById(id) : null;
-  const draft = { photoBlob:null, photoState: k && k.hasAvatarPhoto ? 'keep' : 'none' };
+  const draft = {
+    photoBlob:null,
+    photoState: k && k.hasAvatarPhoto ? 'keep' : 'none',
+    color: k ? kidColor(k).id : KID_COLORS[state.kids.length % KID_COLORS.length].id
+  };
 
   $('#kidSheet').innerHTML =
     sheetBar(k ? '子どもの情報' : '子どもを登録', { back: !!state.kids.length }) +
@@ -1159,6 +1195,17 @@ function openKidForm(id){
         <input class="input tnum" type="date" id="kBirth" value="${esc(k ? k.birth : '')}" max="${todayISO()}">
         <div class="agenote tnum" id="kAge"></div>
         <div class="help">記録するたびに、この日から「何歳何か月何日」を自動で計算します。</div>
+      </div>
+
+      <div class="field">
+        <label>アイコンの色</label>
+        <div class="swatches" id="kColors" role="radiogroup" aria-label="アイコンの色">
+          ${KID_COLORS.map(c => `
+            <button type="button" role="radio" data-c="${c.id}"
+              aria-checked="${c.id===draft.color}" aria-label="${c.id}"
+              class="${c.id===draft.color?'on':''}"
+              style="background:${c.bg};color:${c.ink}">${icon('check',16)}</button>`).join('')}
+        </div>
       </div>
 
       <div class="form-actions">
@@ -1199,6 +1246,22 @@ function openKidForm(id){
   $('#kBirth').onchange = updAge;
   $('#kBirth').oninput  = updAge;
 
+  $('#kColors').onclick = e => {
+    const b = e.target.closest('button[data-c]');
+    if(!b) return;
+    draft.color = b.dataset.c;
+    $('#kColors').querySelectorAll('button').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-checked', on);
+    });
+    const c = kidColor({ color: draft.color });
+    const box = $('#kPhotoBox');
+    if(draft.photoState !== 'new' && draft.photoState !== 'keep'){
+      box.style.background = c.bg; box.style.color = c.ink;
+    }
+  };
+
   if($('#kDel')) $('#kDel').onclick = () => deleteKid(k.id);
 
   $('#kSave').onclick = async () => {
@@ -1208,9 +1271,9 @@ function openKidForm(id){
     if(!calcAge(birth, todayISO())){ toast('今日より前の日付を選んでください'); return; }
 
     let target = k;
-    if(k){ k.name = name; k.birth = birth; }
+    if(k){ k.name = name; k.birth = birth; k.color = draft.color; }
     else{
-      target = { id: uid(), name, birth, hasAvatarPhoto:false };
+      target = { id: uid(), name, birth, color: draft.color, hasAvatarPhoto:false };
       state.kids.push(target);
       state.activeKid = target.id;
     }
@@ -1359,7 +1422,7 @@ $('#importFile').onchange = async e => {
       if(same){ kidMap[k.id] = same.id; continue; }
       const nid = uid();
       kidMap[k.id] = nid;
-      const nk = { id:nid, name:k.name, birth:k.birth, hasAvatarPhoto:false };
+      const nk = { id:nid, name:k.name, birth:k.birth, color:k.color, hasAvatarPhoto:false };
       const av = data.photos && data.photos['kid_' + k.id];
       if(av){
         const b = await dataURLToBlob(av);
