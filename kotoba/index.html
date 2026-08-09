@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="description" content="子どもの言い間違いを、写真と音声、そのときの月齢とあわせて記録するアプリ。きょうだいごとにページを分けて残せます。">
-<title>ことばのたからばこ</title>
+<meta name="description" content="今だけの言い間違いを音声で残す「あのね」。子どもの言い間違いを、写真と音声、そのときの月齢とあわせて記録します。きょうだいごとにページを分けて残せます。">
+<title>あのね｜今だけの言い間違いを音声で残す</title>
 <style>
   /* ============================================================
      Design tokens
@@ -339,7 +339,7 @@
 
 <header class="appbar">
   <div class="appbar-in">
-    <h1>ことばのたからばこ</h1>
+    <h1>あのね</h1>
     <button class="iconbtn" id="btnSettings" aria-label="設定"></button>
     <button class="iconbtn accent" id="btnAdd" aria-label="新しい言葉を追加"></button>
   </div>
@@ -376,7 +376,7 @@
 
 <script>
 /* ==================================================================
-   ことばのたからばこ
+   あのね ── 今だけの言い間違いを音声で残す
    子どもの言い間違いを、写真・音声・そのときの月齢とあわせて記録する。
    ================================================================== */
 
@@ -410,6 +410,7 @@ function icon(name, size = 20){
 }
 
 /* ── 保存 ─────────────────────────────────────────────── */
+// 保存キーは旧名のまま。改名すると既存の記録が読めなくなるため変更しない。
 const KEY = 'kotobaTakarabako_v1';
 const state = {
   kids: [],   // {id,name,birth,hasAvatarPhoto}
@@ -1395,13 +1396,13 @@ async function exportData(){
     if(b) photos['kid_' + k.id] = await blobToDataURL(b);
   }
   const payload = {
-    app:'kotoba-takarabako', version:2, exportedAt:new Date().toISOString(),
+    app:'anone', version:3, exportedAt:new Date().toISOString(),
     kids: state.kids, cards: state.cards, voices, photos
   };
   const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `kotoba-takarabako_${todayISO()}.json`;   // 日本語名は環境により文字化けするためASCII
+  a.download = `anone_${todayISO()}.json`;   // 日本語名は環境により文字化けするためASCII
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('バックアップを書き出しました');
@@ -1413,7 +1414,9 @@ $('#importFile').onchange = async e => {
   if(!file) return;
   try{
     const data = JSON.parse(await file.text());
-    if(data.app !== 'kotoba-takarabako' || !Array.isArray(data.cards)) throw new Error('format');
+    // 旧名で書き出したバックアップも読み込めるようにしておく
+    const known = data.app === 'anone' || data.app === 'kotoba-takarabako';
+    if(!known || !Array.isArray(data.cards)) throw new Error('format');
     if(!confirm('バックアップから復元します。現在のデータに追加されます。よろしいですか。')) return;
 
     const kidMap = {};
