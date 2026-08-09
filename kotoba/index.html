@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF6EC">
+<meta name="description" content="子どものかわいい言い間違いを、声といっしょに残せる記録アプリ。「そのとき何歳何ヶ月何日だったか」も自動で計算して残ります。">
+<title>💛 ことばのたからばこ 💛</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+  :root{
+    --bg1:#FFF6EC; --bg2:#FFEFF4;
+    --ink:#4A3B32; --ink-soft:#8A7768;
+    --accent:#FF8FA3; --accent-d:#F2647F;
+    --honey:#FFC94D; --honey-d:#F5A623;
+    --card:#FFFFFF;
+    --line:rgba(122,94,74,.12);
+    --shadow:0 6px 18px rgba(150,110,80,.13);
+  }
+
+  html,body{height:100%;}
+  body{
+    font-family:'Hiragino Maru Gothic Pro','Noto Sans JP','Yu Gothic',sans-serif;
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    user-select:none;-webkit-user-select:none;
+    overflow-x:hidden;
+  }
+  input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+
+  /* ふわふわ背景 */
+  #bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  #bg span{position:absolute;opacity:.10;animation:float ease-in-out infinite;}
+  @keyframes float{
+    0%,100%{transform:translateY(0) rotate(-8deg);}
+    50%{transform:translateY(-22px) rotate(8deg);}
+  }
+
+  .app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px 120px;}
+
+  /* ───── ヘッダー ───── */
+  header{padding:18px 2px 10px;text-align:center;}
+  .logo{font-size:clamp(1.35rem,5.2vw,1.9rem);font-weight:900;letter-spacing:.02em;}
+  .logo small{display:block;font-size:.68rem;font-weight:700;color:var(--ink-soft);margin-top:4px;letter-spacing:.14em;}
+
+  /* こどもチップ */
+  .kids{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;}
+  .kids::-webkit-scrollbar{display:none;}
+  .kid{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.75);
+    border:2px solid transparent;box-shadow:0 2px 6px rgba(150,110,80,.09);
+    font-weight:800;font-size:.9rem;white-space:nowrap;transition:transform .12s;
+  }
+  .kid:active{transform:scale(.94);}
+  .kid.on{background:#fff;border-color:var(--accent);color:var(--accent-d);}
+  .kid .age{font-size:.7rem;color:var(--ink-soft);font-weight:700;}
+  .kid.on .age{color:var(--accent-d);opacity:.8;}
+  .kid.gear{padding:8px 12px;font-size:1rem;}
+
+  /* タブ */
+  .tabs{display:flex;gap:6px;margin:14px 0 4px;background:rgba(255,255,255,.82);padding:5px;border-radius:999px;box-shadow:inset 0 1px 3px rgba(150,110,80,.08);}
+  .tab{flex:1;padding:10px 0;border-radius:999px;font-weight:900;font-size:.92rem;color:var(--ink-soft);transition:.16s;}
+  .tab.on{background:#fff;color:var(--accent-d);box-shadow:var(--shadow);}
+
+  /* 並び替え */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 6px;}
+  .count{font-size:.78rem;color:var(--ink-soft);font-weight:700;}
+  .sortbtn{font-size:.78rem;font-weight:800;color:var(--ink-soft);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.7);}
+
+  /* ───── ずかん（グリッド） ───── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+  @media(min-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}}
+
+  .card{
+    position:relative;background:var(--card);border-radius:22px;padding:16px 12px 13px;
+    text-align:center;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.9);
+    transition:transform .14s, box-shadow .14s;overflow:hidden;
+  }
+  .card:active{transform:scale(.95);}
+  .card::before{content:'';position:absolute;inset:0;background:var(--tint,transparent);opacity:.5;}
+  .card > *{position:relative;}
+  .card .emoji{font-size:2.5rem;line-height:1.1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.1));}
+  .card .wrong{font-size:1.08rem;font-weight:900;margin-top:6px;line-height:1.25;word-break:break-word;}
+  .card .right{font-size:.72rem;color:var(--ink-soft);font-weight:700;margin-top:3px;word-break:break-word;}
+  .card .agechip{
+    display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;
+    background:rgba(255,201,77,.28);color:#946200;font-size:.66rem;font-weight:900;
+  }
+  .note-badge{position:absolute;top:9px;left:10px;font-size:.72rem;opacity:.5;}
+  .voice{
+    position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(135deg,var(--honey),var(--honey-d));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;
+    box-shadow:0 2px 6px rgba(245,166,35,.45);
+  }
+
+  /* ───── きろく（タイムライン） ───── */
+  .timeline{position:relative;padding-left:22px;}
+  .timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:3px;border-radius:3px;background:rgba(255,143,163,.28);}
+  .tl-year{font-size:.8rem;font-weight:900;color:var(--accent-d);margin:18px 0 8px -22px;padding-left:4px;}
+  .tl-item{position:relative;background:#fff;border-radius:18px;padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;}
+  .tl-item:active{transform:scale(.985);}
+  .tl-item::before{content:'';position:absolute;left:-19px;top:22px;width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #fff;}
+  .tl-emoji{font-size:1.9rem;flex-shrink:0;}
+  .tl-body{flex:1;min-width:0;text-align:left;}
+  .tl-body > span{display:block;}
+  .tl-wrong{font-size:1rem;font-weight:900;line-height:1.4;word-break:break-word;}
+  .tl-right{font-size:.74rem;color:var(--ink-soft);font-weight:700;word-break:break-word;}
+  .tl-meta{font-size:.68rem;color:var(--ink-soft);margin-top:4px;font-weight:700;}
+  .tl-voice{flex-shrink:0;font-size:1rem;color:var(--honey-d);}
+
+  /* 空っぽ */
+  .empty{text-align:center;padding:46px 20px;}
+  .empty .face{font-size:3.4rem;}
+  .empty p{margin-top:12px;font-size:.92rem;color:var(--ink-soft);font-weight:700;line-height:1.9;}
+  .empty .sample{margin-top:18px;padding:12px 24px;border-radius:999px;background:rgba(255,255,255,.85);font-weight:900;font-size:.88rem;color:var(--accent-d);box-shadow:var(--shadow);}
+
+  /* ───── ＋ボタン ───── */
+  .fab{
+    position:fixed;right:max(18px,calc(50% - 380px + 18px));bottom:calc(22px + env(safe-area-inset-bottom));
+    z-index:30;width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,#FFA8B8,var(--accent-d));color:#fff;
+    font-size:2rem;font-weight:300;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 22px rgba(242,100,127,.45);transition:transform .14s;
+  }
+  .fab:active{transform:scale(.9);}
+
+  /* ───── モーダル共通 ───── */
+  .overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(74,59,50,.44);
+    backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay.on{display:flex;animation:fadein .18s ease;}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .sheet{
+    background:linear-gradient(160deg,#FFFDFB,#FFF5F1);
+    width:100%;max-width:430px;max-height:88vh;overflow-y:auto;
+    border-radius:28px;padding:22px 20px 20px;box-shadow:0 20px 50px rgba(90,60,45,.3);
+    animation:pop .26s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+  .sheet h2{font-size:1.05rem;font-weight:900;text-align:center;margin-bottom:16px;}
+  .close-x{position:absolute;top:14px;right:16px;font-size:1.5rem;color:#fff;opacity:.9;z-index:2;}
+
+  /* 詳細 */
+  .detail{text-align:center;}
+  .detail .demoji{font-size:5rem;line-height:1.1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12));animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+  .detail .dwrong{font-size:2rem;font-weight:900;margin-top:8px;line-height:1.3;word-break:break-word;}
+  .detail .darrow{font-size:.8rem;color:var(--ink-soft);margin-top:8px;font-weight:800;}
+  .detail .dright{font-size:1.05rem;font-weight:800;color:var(--ink-soft);}
+  .detail .dage{
+    margin:16px auto 0;display:inline-block;padding:10px 20px;border-radius:20px;
+    background:linear-gradient(135deg,rgba(255,201,77,.35),rgba(255,143,163,.28));
+    font-size:1.02rem;font-weight:900;color:#7A4A20;
+  }
+  .detail .ddate{font-size:.74rem;color:var(--ink-soft);font-weight:700;margin-top:7px;}
+  .detail .dnote{
+    margin-top:14px;background:#fff;border-radius:16px;padding:12px 14px;
+    font-size:.86rem;line-height:1.7;text-align:left;color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--line);white-space:pre-wrap;word-break:break-word;
+  }
+
+  /* 声エリア */
+  .voicebox{margin-top:18px;background:#fff;border-radius:20px;padding:16px 14px;box-shadow:var(--shadow);}
+  .voicebox .vtitle{font-size:.74rem;font-weight:900;color:var(--ink-soft);margin-bottom:12px;letter-spacing:.08em;}
+  .vrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;}
+  .vbtn{
+    display:flex;align-items:center;gap:7px;padding:12px 20px;border-radius:999px;
+    font-weight:900;font-size:.92rem;box-shadow:0 4px 12px rgba(150,110,80,.16);transition:transform .12s;
+  }
+  .vbtn:active{transform:scale(.94);}
+  .vbtn.play{background:linear-gradient(135deg,var(--honey),var(--honey-d));color:#fff;}
+  .vbtn.rec{background:linear-gradient(135deg,#FF8FA3,var(--accent-d));color:#fff;}
+  .vbtn.stop{background:linear-gradient(135deg,#FF6B6B,#D93B3B);color:#fff;}
+  .vbtn.ghost{background:rgba(255,255,255,.9);color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line);}
+  .vbtn.sm{padding:9px 15px;font-size:.8rem;}
+  .rec-hint{font-size:.76rem;color:var(--ink-soft);font-weight:700;margin-top:10px;line-height:1.7;}
+  .rec-timer{font-size:1.5rem;font-weight:900;color:var(--accent-d);margin-bottom:8px;font-variant-numeric:tabular-nums;}
+
+  /* 波 */
+  .wave{display:flex;gap:4px;align-items:flex-end;justify-content:center;height:26px;margin-bottom:10px;}
+  .wave i{width:5px;border-radius:3px;background:var(--accent);animation:wv .9s ease-in-out infinite;height:8px;}
+  .wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}
+  .wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+  .wave i:nth-child(6){animation-delay:.6s}.wave i:nth-child(7){animation-delay:.72s}
+  @keyframes wv{0%,100%{height:8px}50%{height:24px}}
+  .wave.play i{background:var(--honey-d);}
+
+  .detail-actions{display:flex;gap:10px;margin-top:18px;}
+  .detail-actions button{flex:1;padding:13px 0;border-radius:16px;font-weight:900;font-size:.88rem;}
+  .btn-edit{background:rgba(255,255,255,.95);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);}
+  .btn-del{background:rgba(255,107,107,.12);color:#D93B3B;}
+
+  /* ───── フォーム ───── */
+  .field{margin-bottom:15px;}
+  .field label{display:block;font-size:.76rem;font-weight:900;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.05em;}
+  .field .hint{font-size:.68rem;color:var(--ink-soft);font-weight:700;margin-top:5px;opacity:.85;}
+  .inp{
+    width:100%;padding:13px 14px;border-radius:15px;border:2px solid var(--line);
+    background:#fff;font-size:1rem;font-weight:700;color:var(--ink);outline:none;transition:border-color .15s;
+  }
+  .inp:focus{border-color:var(--accent);}
+  textarea.inp{resize:vertical;min-height:74px;font-size:.92rem;font-weight:600;line-height:1.7;}
+  .inp.big{font-size:1.2rem;font-weight:900;text-align:center;}
+  select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;}
+
+  .emoji-pick{display:flex;gap:10px;align-items:center;}
+  .emoji-cur{
+    width:62px;height:62px;border-radius:18px;background:#fff;border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;
+  }
+  .emoji-list{display:flex;flex-wrap:wrap;gap:5px;max-height:104px;overflow-y:auto;padding:6px;background:#fff;border-radius:15px;border:2px solid var(--line);flex:1;}
+  .emoji-list button{width:32px;height:32px;border-radius:9px;font-size:1.2rem;line-height:1;transition:.12s;}
+  .emoji-list button:active,.emoji-list button.on{background:rgba(255,143,163,.22);transform:scale(1.12);}
+
+  .agepreview{
+    text-align:center;padding:11px;border-radius:15px;
+    background:linear-gradient(135deg,rgba(255,201,77,.26),rgba(255,143,163,.2));
+    font-size:.95rem;font-weight:900;color:#7A4A20;
+  }
+  .agepreview.warn{background:rgba(255,107,107,.14);color:#C0392B;font-size:.82rem;}
+
+  .submit{
+    width:100%;padding:16px;border-radius:18px;margin-top:6px;
+    background:linear-gradient(135deg,#FFA8B8,var(--accent-d));color:#fff;
+    font-size:1.02rem;font-weight:900;box-shadow:0 6px 18px rgba(242,100,127,.4);transition:transform .12s;
+  }
+  .submit:active{transform:scale(.97);}
+  .submit.sub{background:rgba(255,255,255,.9);color:var(--ink-soft);box-shadow:inset 0 0 0 2px var(--line);margin-top:10px;}
+
+  /* こども設定 */
+  .kid-row{display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow);}
+  .kid-row .av{font-size:1.7rem;}
+  .kid-row .info{flex:1;min-width:0;}
+  .kid-row .info > span{display:block;}
+  .kid-row .nm{font-weight:900;font-size:.98rem;}
+  .kid-row .bd{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:2px;}
+  .kid-row .edit{font-size:.76rem;font-weight:900;color:var(--accent-d);padding:7px 12px;border-radius:999px;background:rgba(255,143,163,.14);}
+
+  .menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:16px;background:#fff;margin-bottom:8px;box-shadow:var(--shadow);text-align:left;}
+  .menu-item .mi-ico{font-size:1.3rem;flex-shrink:0;}
+  .menu-item .mi-tx{flex:1;min-width:0;}
+  .menu-item .mi-tx > span{display:block;}
+  .menu-item .mi-t{font-weight:900;font-size:.92rem;}
+  .menu-item .mi-s{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:2px;line-height:1.5;}
+
+  /* トースト */
+  #toast{
+    position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    z-index:90;background:rgba(74,59,50,.93);color:#fff;padding:12px 22px;border-radius:999px;
+    font-size:.86rem;font-weight:800;opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center;
+  }
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .footer-note{text-align:center;font-size:.68rem;color:var(--ink-soft);font-weight:700;margin-top:28px;line-height:1.9;opacity:.85;}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<div class="app">
+  <header>
+    <div class="logo">💛 ことばのたからばこ 💛
+      <small>いま だけの ことばを のこそう</small>
+    </div>
+  </header>
+
+  <div class="kids" id="kids"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-view="grid">🧸 ずかん</button>
+    <button class="tab" data-view="timeline">📖 きろく</button>
+  </div>
+
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <button class="sortbtn" id="sortBtn"></button>
+  </div>
+
+  <div id="list"></div>
+
+  <p class="footer-note">
+    データはこのブラウザのなかだけに保存されます。<br>
+    機種変更のまえは「⚙️ → バックアップ」で保存してね。
+  </p>
+</div>
+
+<button class="fab" id="fab" aria-label="ついか">＋</button>
+
+<!-- 詳細 -->
+<div class="overlay" id="ovDetail"><div class="sheet" id="detailSheet"></div></div>
+<!-- フォーム -->
+<div class="overlay" id="ovForm"><div class="sheet" id="formSheet"></div></div>
+<!-- こども設定 -->
+<div class="overlay" id="ovKid"><div class="sheet" id="kidSheet"></div></div>
+<!-- メニュー -->
+<div class="overlay" id="ovMenu"><div class="sheet" id="menuSheet"></div></div>
+
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+
+<script>
+/* ══════════════════════════════════════════
+   ことばのたからばこ
+   子どものかわいい言い間違いを、声と年齢つきで残すアプリ
+   ══════════════════════════════════════════ */
+
+/* ---------- 保存まわり ---------- */
+const KEY = 'kotobaTakarabako_v1';
+const state = {
+  kids: [],          // {id, name, birth:'YYYY-MM-DD', avatar}
+  cards: [],         // {id, kidId, wrong, right, emoji, note, date, hasVoice, createdAt}
+  activeKid: 'all',
+  view: 'grid',
+  sort: 'new'        // new | old
+};
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      kids: state.kids, cards: state.cards,
+      activeKid: state.activeKid, sort: state.sort
+    }));
+  }catch(e){ toast('保存できませんでした…😢'); }
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    state.kids = d.kids || [];
+    state.cards = d.cards || [];
+    state.activeKid = d.activeKid || 'all';
+    state.sort = d.sort || 'new';
+  }catch(e){ /* こわれていたら初期状態で開始 */ }
+}
+
+/* ---------- 音声は IndexedDB に ---------- */
+const DB_NAME = 'kotobaVoices', STORE = 'voices';
+let dbp = null;
+function db(){
+  if(dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore(STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function voicePut(id, blob){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(blob, id);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+async function voiceGet(id){
+  const d = await db();
+  return new Promise((res) => {
+    const tx = d.transaction(STORE, 'readonly');
+    const q = tx.objectStore(STORE).get(id);
+    q.onsuccess = () => res(q.result || null);
+    q.onerror = () => res(null);
+  });
+}
+async function voiceDel(id){
+  const d = await db();
+  return new Promise((res) => {
+    const tx = d.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = res; tx.onerror = res;
+  });
+}
+
+/* ---------- ちいさな道具 ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* ---------- 年齢の計算（何歳何ヶ月何日） ---------- */
+function parseISO(s){
+  if(!s) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if(!m) return null;
+  return new Date(+m[1], +m[2]-1, +m[3]);
+}
+/** 月を足す。月末は自動でその月の最終日にまるめる（1/31 + 1ヶ月 = 2/28 or 2/29） */
+function addMonths(date, n){
+  const y = date.getFullYear(), mo = date.getMonth() + n, day = date.getDate();
+  const lastDay = new Date(y, mo + 1, 0).getDate();
+  return new Date(y, mo, Math.min(day, lastDay));
+}
+/**
+ * 誕生日から対象日までの満年齢を {y, m, d, days} で返す。
+ * 対象日が誕生日より前なら null。
+ * 月をまたぐ日数は「直前の月齢記念日からの日数」で数えるので、
+ * 1/31生まれ→3/1 のような月末ケースでも マイナスにならない。
+ */
+function calcAge(birthISO, atISO){
+  const b = parseISO(birthISO), a = parseISO(atISO);
+  if(!b || !a || a < b) return null;
+
+  let months = (a.getFullYear() - b.getFullYear()) * 12 + (a.getMonth() - b.getMonth());
+  if(addMonths(b, months) > a) months -= 1;
+  const anniv = addMonths(b, months);
+
+  return {
+    y: Math.floor(months / 12),
+    m: months % 12,
+    d: Math.round((a - anniv) / 86400000),
+    days: Math.round((a - b) / 86400000)
+  };
+}
+function ageText(birthISO, atISO){
+  const a = calcAge(birthISO, atISO);
+  if(!a) return '';
+  if(a.y === 0 && a.m === 0) return `生後 ${a.d}にち`;
+  if(a.y === 0) return `${a.m}かげつ ${a.d}にち`;
+  return `${a.y}さい ${a.m}かげつ ${a.d}にち`;
+}
+function ageTextShort(birthISO, atISO){
+  const a = calcAge(birthISO, atISO);
+  if(!a) return '';
+  if(a.y === 0) return `${a.m}かげつ${a.d}にち`;
+  return `${a.y}さい${a.m}かげつ`;
+}
+function dateText(iso){
+  const d = parseISO(iso);
+  if(!d) return '';
+  const w = ['日','月','火','水','木','金','土'][d.getDay()];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${w})`;
+}
+
+/* ---------- 絵文字 ---------- */
+const EMOJIS = ('🍓🍎🍌🍇🍉🍑🌽🥕🍄🍚🍞🍜🍦🍩🍪🥛☕️'
+  + '🐶🐱🐰🐻🐼🦁🐘🐧🐟🐛🦋🐝🐢🦖🦕🐴🐮'
+  + '🚗🚌🚑🚂✈️🚀🛁🚽🦷👟🧦🎈🎵🌸🌙⭐️☂️💧🔥🎁🧸📚🪥🐚🍀').match(/./gu);
+const TINTS = ['rgba(255,143,163,.10)','rgba(255,201,77,.12)','rgba(126,217,183,.12)','rgba(150,190,255,.12)','rgba(206,160,255,.12)'];
+const tintOf = id => TINTS[[...id].reduce((a,c)=>a+c.charCodeAt(0),0) % TINTS.length];
+
+/* ══════════════════════════════════════════
+   描画
+   ══════════════════════════════════════════ */
+function kidById(id){ return state.kids.find(k => k.id === id) || null; }
+
+function visibleCards(){
+  let list = state.cards.slice();
+  if(state.activeKid !== 'all') list = list.filter(c => c.kidId === state.activeKid);
+  list.sort((a,b) => {
+    const d = (a.date || '').localeCompare(b.date || '');
+    if(d !== 0) return state.sort === 'new' ? -d : d;
+    return state.sort === 'new'
+      ? (b.createdAt||0) - (a.createdAt||0)
+      : (a.createdAt||0) - (b.createdAt||0);
+  });
+  return list;
+}
+
+function renderKids(){
+  const box = $('#kids');
+  if(state.kids.length === 0){ box.innerHTML = ''; return; }
+  const all = state.kids.length > 1
+    ? `<button class="kid ${state.activeKid==='all'?'on':''}" data-kid="all">👨‍👩‍👧 みんな</button>` : '';
+  box.innerHTML = all + state.kids.map(k => `
+    <button class="kid ${state.activeKid===k.id?'on':''}" data-kid="${k.id}">
+      <span>${esc(k.avatar||'🧒')}</span>
+      <span>${esc(k.name)}</span>
+      <span class="age">${esc(ageTextShort(k.birth, todayISO()))}</span>
+    </button>`).join('')
+    + `<button class="kid gear" data-kid="__settings">⚙️</button>`;
+}
+
+function renderList(){
+  const box = $('#list');
+  const cards = visibleCards();
+
+  $('#count').textContent = state.kids.length ? `ぜんぶで ${cards.length}こ` : '';
+  $('#sortBtn').textContent = state.sort === 'new' ? '🔽 あたらしい順' : '🔼 ふるい順';
+  $('#sortBtn').style.visibility = cards.length > 1 ? 'visible' : 'hidden';
+
+  if(state.kids.length === 0){
+    box.innerHTML = `<div class="empty">
+      <div class="face">👶</div>
+      <p>はじめまして！<br>まずは おこさまを とうろく してね。</p>
+      <button class="sample" id="firstKid">こどもを とうろくする</button>
+    </div>`;
+    $('#firstKid').onclick = () => openKidForm(null);
+    return;
+  }
+
+  if(cards.length === 0){
+    box.innerHTML = `<div class="empty">
+      <div class="face">🫧</div>
+      <p>まだ なにも ないよ。<br>「＋」で かわいい言い間違いを のこそう！</p>
+      <button class="sample" id="addSample">サンプルを いれてみる</button>
+    </div>`;
+    $('#addSample').onclick = addSamples;
+    return;
+  }
+
+  box.innerHTML = state.view === 'grid' ? gridHTML(cards) : timelineHTML(cards);
+  box.querySelectorAll('[data-card]').forEach(el => {
+    el.onclick = () => openDetail(el.dataset.card);
+  });
+}
+
+function gridHTML(cards){
+  return `<div class="grid">` + cards.map(c => {
+    const k = kidById(c.kidId);
+    const age = k ? ageTextShort(k.birth, c.date) : '';
+    return `<button class="card" data-card="${c.id}" style="--tint:${tintOf(c.id)}">
+      ${c.hasVoice ? '<span class="voice">♪</span>' : ''}
+      ${c.note ? '<span class="note-badge">📝</span>' : ''}
+      <div class="emoji">${esc(c.emoji || '💬')}</div>
+      <div class="wrong">${esc(c.wrong)}</div>
+      <div class="right">${c.right ? '→ ' + esc(c.right) : '&nbsp;'}</div>
+      ${age ? `<div class="agechip">${esc(age)}</div>` : ''}
+    </button>`;
+  }).join('') + `</div>`;
+}
+
+function timelineHTML(cards){
+  let html = `<div class="timeline">`;
+  let lastGroup = '';
+  cards.forEach(c => {
+    const k = kidById(c.kidId);
+    const d = parseISO(c.date);
+    const group = d ? `${d.getFullYear()}年${d.getMonth()+1}月` : 'ひづけなし';
+    if(group !== lastGroup){ html += `<div class="tl-year">${esc(group)}</div>`; lastGroup = group; }
+    const age = k ? ageText(k.birth, c.date) : '';
+    html += `<button class="tl-item" data-card="${c.id}">
+      <span class="tl-emoji">${esc(c.emoji || '💬')}</span>
+      <span class="tl-body">
+        <span class="tl-wrong">「${esc(c.wrong)}」</span>
+        <span class="tl-right">${c.right ? 'ほんとうは「' + esc(c.right) + '」' : ''}</span>
+        <span class="tl-meta">${k ? esc(k.avatar||'🧒') + esc(k.name) + '・' : ''}${esc(age)}</span>
+      </span>
+      ${c.hasVoice ? '<span class="tl-voice">♪</span>' : ''}
+    </button>`;
+  });
+  return html + `</div>`;
+}
+
+function render(){ renderKids(); renderList(); }
+
+/* ══════════════════════════════════════════
+   詳細（タップで拡大 → 声をきく／ろくおん）
+   ══════════════════════════════════════════ */
+let currentCardId = null;
+
+function openDetail(id){
+  const c = state.cards.find(x => x.id === id);
+  if(!c) return;
+  currentCardId = id;
+  const k = kidById(c.kidId);
+
+  $('#detailSheet').innerHTML = `
+    <div class="detail">
+      <div class="demoji">${esc(c.emoji || '💬')}</div>
+      <div class="dwrong">「${esc(c.wrong)}」</div>
+      ${c.right ? `<div class="darrow">ほんとうは</div><div class="dright">${esc(c.right)}</div>` : ''}
+      ${k ? `<div class="dage">${esc(k.avatar||'🧒')} ${esc(k.name)}　${esc(ageText(k.birth, c.date))}</div>` : ''}
+      <div class="ddate">${esc(dateText(c.date))}</div>
+      ${c.note ? `<div class="dnote">${esc(c.note)}</div>` : ''}
+
+      <div class="voicebox" id="voiceBox"></div>
+
+      <div class="detail-actions">
+        <button class="btn-edit" id="btnEdit">✏️ なおす</button>
+        <button class="btn-del"  id="btnDel">🗑 けす</button>
+      </div>
+    </div>`;
+
+  renderVoiceBox(c);
+  $('#btnEdit').onclick = () => { closeAll(); openCardForm(c.id); };
+  $('#btnDel').onclick  = () => deleteCard(c.id);
+  $('#ovDetail').classList.add('on');
+}
+
+function renderVoiceBox(c){
+  const box = $('#voiceBox');
+  if(!box) return;
+  if(c.hasVoice){
+    box.innerHTML = `
+      <div class="vtitle">🎤 このこえ、のこってるよ</div>
+      <div id="waveSlot"></div>
+      <div class="vrow">
+        <button class="vbtn play" id="btnPlay">▶️ きいてみる</button>
+        <button class="vbtn ghost sm" id="btnReRec">とりなおす</button>
+      </div>`;
+    $('#btnPlay').onclick = () => playVoice(c.id);
+    $('#btnReRec').onclick = () => startRecording(c.id);
+  }else{
+    box.innerHTML = `
+      <div class="vtitle">🎤 こえも のこそう</div>
+      <div class="vrow"><button class="vbtn rec" id="btnRec">● ろくおんする</button></div>
+      <div class="rec-hint">「${esc(c.wrong)}」って<br>もういちど 言ってもらおう！</div>`;
+    $('#btnRec').onclick = () => startRecording(c.id);
+  }
+}
+
+/* ---------- 再生 ---------- */
+let audioEl = null;
+async function playVoice(id){
+  const blob = await voiceGet(id);
+  if(!blob){ toast('こえが みつかりませんでした'); return; }
+  if(audioEl){ audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+  audioEl = new Audio(URL.createObjectURL(blob));
+
+  const slot = $('#waveSlot');
+  const btn = $('#btnPlay');
+  if(slot) slot.innerHTML = `<div class="wave play">${'<i></i>'.repeat(7)}</div>`;
+  if(btn) btn.textContent = '🔊 さいせいちゅう';
+
+  const done = () => {
+    if(slot) slot.innerHTML = '';
+    if(btn) btn.textContent = '▶️ きいてみる';
+  };
+  audioEl.onended = done;
+  audioEl.onerror = () => { done(); toast('さいせいできませんでした'); };
+  audioEl.play().catch(() => { done(); toast('さいせいできませんでした'); });
+}
+
+/* ---------- 録音 ---------- */
+let recorder = null, recStream = null, recTimer = null;
+const MAX_SEC = 20;
+
+function pickMime(){
+  const list = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  for(const m of list){
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return '';
+}
+
+async function startRecording(cardId){
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    toast('このブラウザでは ろくおんできません');
+    return;
+  }
+  let stream;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+  }catch(e){
+    toast('マイクの きょかが ひつようです🎤');
+    return;
+  }
+  recStream = stream;
+  const mime = pickMime();
+  try{
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  }catch(e){
+    recorder = new MediaRecorder(stream);
+  }
+
+  const chunks = [];
+  recorder.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = async () => {
+    clearInterval(recTimer);
+    stopStream();
+    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+    const c = state.cards.find(x => x.id === cardId);
+    if(blob.size > 0 && c){
+      try{
+        await voicePut(cardId, blob);
+        c.hasVoice = true;
+        save(); renderList(); renderVoiceBox(c);
+        toast('こえを のこしました🎵');
+      }catch(e){
+        toast('ほぞんに しっぱいしました…');
+        renderVoiceBox(c);
+      }
+    }else if(c){
+      renderVoiceBox(c);
+    }
+    recorder = null;
+  };
+
+  let sec = 0;
+  const box = $('#voiceBox');
+  const paint = () => {
+    if(!box) return;
+    box.innerHTML = `
+      <div class="vtitle">🎤 ろくおんちゅう…</div>
+      <div class="rec-timer">${String(sec).padStart(2,'0')} / ${MAX_SEC}びょう</div>
+      <div class="wave">${'<i></i>'.repeat(7)}</div>
+      <div class="vrow"><button class="vbtn stop" id="btnStop">■ ていし</button></div>
+      <div class="rec-hint">言えたら「ていし」をおしてね</div>`;
+    const s = $('#btnStop');
+    if(s) s.onclick = () => { if(recorder && recorder.state !== 'inactive') recorder.stop(); };
+  };
+  paint();
+  recorder.start();
+  recTimer = setInterval(() => {
+    sec++;
+    paint();
+    if(sec >= MAX_SEC && recorder && recorder.state !== 'inactive') recorder.stop();
+  }, 1000);
+}
+
+function stopStream(){
+  if(recStream){ recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+}
+function abortRecording(){
+  clearInterval(recTimer);
+  if(recorder && recorder.state !== 'inactive'){
+    recorder.onstop = () => { stopStream(); recorder = null; };
+    recorder.stop();
+  }else{
+    stopStream(); recorder = null;
+  }
+}
+
+/* ---------- 削除 ---------- */
+async function deleteCard(id){
+  const c = state.cards.find(x => x.id === id);
+  if(!c) return;
+  if(!confirm(`「${c.wrong}」を けしますか？\nこえも いっしょに きえます。`)) return;
+  await voiceDel(id);
+  state.cards = state.cards.filter(x => x.id !== id);
+  save(); closeAll(); render();
+  toast('けしました');
+}
+
+/* ══════════════════════════════════════════
+   言い間違いの ついか／へんしゅう
+   ══════════════════════════════════════════ */
+function openCardForm(id){
+  if(state.kids.length === 0){ openKidForm(null); return; }
+  const c = id ? state.cards.find(x => x.id === id) : null;
+  const editing = !!c;
+  const draft = {
+    emoji: c ? (c.emoji || '💬') : '💬',
+    kidId: c ? c.kidId : (state.activeKid !== 'all' ? state.activeKid : state.kids[0].id),
+    date:  c ? c.date : todayISO()
+  };
+
+  $('#formSheet').innerHTML = `
+    <h2>${editing ? '✏️ なおす' : '💬 あたらしい ことば'}</h2>
+
+    <div class="field">
+      <label>こどもの いいかた ＊</label>
+      <input class="inp big" id="fWrong" placeholder="とうもころし" maxlength="40" value="${esc(c ? c.wrong : '')}">
+    </div>
+
+    <div class="field">
+      <label>ほんとうの ことば</label>
+      <input class="inp" id="fRight" placeholder="とうもろこし" maxlength="40" value="${esc(c ? c.right : '')}">
+    </div>
+
+    <div class="field">
+      <label>イラスト</label>
+      <div class="emoji-pick">
+        <div class="emoji-cur" id="fEmojiCur">${esc(draft.emoji)}</div>
+        <div class="emoji-list" id="fEmojiList">
+          ${EMOJIS.map(e => `<button type="button" data-e="${e}" class="${e===draft.emoji?'on':''}">${e}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>だれの ことば？</label>
+      <select class="inp" id="fKid">
+        ${state.kids.map(k => `<option value="${k.id}" ${k.id===draft.kidId?'selected':''}>${esc(k.avatar||'🧒')} ${esc(k.name)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="field">
+      <label>いつの ことば？</label>
+      <input class="inp" type="date" id="fDate" value="${esc(draft.date)}" max="${todayISO()}">
+      <div id="fAge" class="agepreview" style="margin-top:9px"></div>
+      <div class="hint">この日の 年齢が じどうで きろくされます</div>
+    </div>
+
+    <div class="field">
+      <label>メモ（どんなときに言ったか など）</label>
+      <textarea class="inp" id="fNote" placeholder="おふろで うたいながら 言っていた🛁" maxlength="300">${esc(c ? c.note : '')}</textarea>
+    </div>
+
+    <button class="submit" id="fSave">${editing ? 'ほぞんする' : 'たからばこに いれる'}</button>
+    <button class="submit sub" id="fCancel">やめる</button>`;
+
+  const updAge = () => {
+    const k = kidById($('#fKid').value);
+    const el = $('#fAge');
+    const d = $('#fDate').value;
+    if(!k || !d){ el.textContent = '—'; el.className = 'agepreview'; return; }
+    const a = calcAge(k.birth, d);
+    if(!a){
+      el.textContent = 'たんじょうびより まえの日づけです';
+      el.className = 'agepreview warn';
+    }else{
+      el.textContent = `🎂 ${ageText(k.birth, d)}`;
+      el.className = 'agepreview';
+    }
+  };
+  updAge();
+  $('#fKid').onchange = updAge;
+  $('#fDate').onchange = updAge;
+  $('#fDate').oninput = updAge;
+
+  $('#fEmojiList').onclick = e => {
+    const b = e.target.closest('button[data-e]');
+    if(!b) return;
+    draft.emoji = b.dataset.e;
+    $('#fEmojiCur').textContent = draft.emoji;
+    $('#fEmojiList').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  };
+
+  $('#fCancel').onclick = closeAll;
+  $('#fSave').onclick = () => {
+    const wrong = $('#fWrong').value.trim();
+    if(!wrong){ toast('こどもの いいかたを いれてね'); $('#fWrong').focus(); return; }
+    const kidId = $('#fKid').value;
+    const date  = $('#fDate').value || todayISO();
+    const k = kidById(kidId);
+    if(k && !calcAge(k.birth, date)){ toast('たんじょうびより あとの日を えらんでね'); return; }
+
+    const data = {
+      wrong,
+      right: $('#fRight').value.trim(),
+      emoji: draft.emoji,
+      note:  $('#fNote').value.trim(),
+      kidId, date
+    };
+    if(c){
+      Object.assign(c, data);
+    }else{
+      state.cards.push({ id: uid(), hasVoice:false, createdAt: Date.now(), ...data });
+    }
+    save(); closeAll(); render();
+    toast(c ? 'なおしました✏️' : 'たからばこに いれました💛');
+  };
+
+  $('#ovForm').classList.add('on');
+  if(!editing) setTimeout(() => $('#fWrong').focus(), 260);
+}
+
+/* ══════════════════════════════════════════
+   こどもの とうろく
+   ══════════════════════════════════════════ */
+const AVATARS = ['🧒','👦','👧','👶','🐣','🐥','🦖','🐰','🐻','🐱','🐶','🌟'];
+
+function openKidSettings(){
+  $('#kidSheet').innerHTML = `
+    <h2>👨‍👩‍👧 こどもの とうろく</h2>
+    ${state.kids.map(k => `
+      <div class="kid-row">
+        <span class="av">${esc(k.avatar||'🧒')}</span>
+        <span class="info">
+          <span class="nm">${esc(k.name)}</span>
+          <span class="bd">${esc(k.birth)}　いま ${esc(ageText(k.birth, todayISO()))}</span>
+        </span>
+        <button class="edit" data-edit="${k.id}">なおす</button>
+      </div>`).join('') || '<p style="text-align:center;color:var(--ink-soft);font-weight:700;font-size:.88rem;padding:10px 0 16px">まだ とうろくが ありません</p>'}
+    <button class="submit" id="kAdd">＋ こどもを ふやす</button>
+    <button class="submit sub" id="kClose">とじる</button>`;
+
+  $('#kidSheet').querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = () => openKidForm(b.dataset.edit);
+  });
+  $('#kAdd').onclick = () => openKidForm(null);
+  $('#kClose').onclick = closeAll;
+  $('#ovKid').classList.add('on');
+}
+
+function openKidForm(id){
+  const k = id ? kidById(id) : null;
+  const draft = { avatar: k ? (k.avatar||'🧒') : '🧒' };
+
+  $('#kidSheet').innerHTML = `
+    <h2>${k ? '✏️ こどもの じょうほう' : '👶 こどもを とうろく'}</h2>
+
+    <div class="field">
+      <label>アイコン</label>
+      <div class="emoji-pick">
+        <div class="emoji-cur" id="kEmojiCur">${esc(draft.avatar)}</div>
+        <div class="emoji-list" id="kEmojiList">
+          ${AVATARS.map(e => `<button type="button" data-e="${e}" class="${e===draft.avatar?'on':''}">${e}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>なまえ ＊</label>
+      <input class="inp" id="kName" placeholder="はると" maxlength="12" value="${esc(k ? k.name : '')}">
+    </div>
+
+    <div class="field">
+      <label>たんじょうび ＊</label>
+      <input class="inp" type="date" id="kBirth" value="${esc(k ? k.birth : '')}" max="${todayISO()}">
+      <div id="kAge" class="agepreview" style="margin-top:9px"></div>
+      <div class="hint">言い間違いを のこすとき、この日から<br>「何さい何かげつ何にち」を けいさんします</div>
+    </div>
+
+    <button class="submit" id="kSave">${k ? 'ほぞんする' : 'とうろくする'}</button>
+    ${k ? '<button class="submit sub" id="kDel" style="color:#D93B3B">このこを けす</button>' : ''}
+    <button class="submit sub" id="kCancel">${state.kids.length ? 'やめる' : 'あとで'}</button>`;
+
+  const updAge = () => {
+    const el = $('#kAge'), v = $('#kBirth').value;
+    if(!v){ el.textContent = '—'; el.className='agepreview'; return; }
+    const a = calcAge(v, todayISO());
+    if(!a){ el.textContent = 'みらいの日づけです'; el.className='agepreview warn'; }
+    else { el.textContent = `🎂 いま ${ageText(v, todayISO())}`; el.className='agepreview'; }
+  };
+  updAge();
+  $('#kBirth').onchange = updAge;
+  $('#kBirth').oninput  = updAge;
+
+  $('#kEmojiList').onclick = e => {
+    const b = e.target.closest('button[data-e]');
+    if(!b) return;
+    draft.avatar = b.dataset.e;
+    $('#kEmojiCur').textContent = draft.avatar;
+    $('#kEmojiList').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  };
+
+  $('#kCancel').onclick = () => state.kids.length ? openKidSettings() : closeAll();
+  if($('#kDel')) $('#kDel').onclick = () => deleteKid(k.id);
+
+  $('#kSave').onclick = () => {
+    const name = $('#kName').value.trim();
+    const birth = $('#kBirth').value;
+    if(!name){ toast('なまえを いれてね'); $('#kName').focus(); return; }
+    if(!birth){ toast('たんじょうびを いれてね'); return; }
+    if(!calcAge(birth, todayISO())){ toast('きょうより まえの日を えらんでね'); return; }
+
+    if(k){
+      k.name = name; k.birth = birth; k.avatar = draft.avatar;
+    }else{
+      const nk = { id: uid(), name, birth, avatar: draft.avatar };
+      state.kids.push(nk);
+      state.activeKid = state.kids.length > 1 ? state.activeKid : nk.id;
+    }
+    save(); render();
+    if(state.kids.length > 1) openKidSettings(); else closeAll();
+    toast(k ? 'ほぞんしました' : `${name} を とうろくしました🎉`);
+  };
+
+  $('#ovKid').classList.add('on');
+  if(!k) setTimeout(() => $('#kName').focus(), 260);
+}
+
+async function deleteKid(id){
+  const k = kidById(id);
+  if(!k) return;
+  const mine = state.cards.filter(c => c.kidId === id);
+  const msg = mine.length
+    ? `${k.name} と、きろくした ${mine.length}この ことばを ぜんぶ けしますか？`
+    : `${k.name} を けしますか？`;
+  if(!confirm(msg)) return;
+  for(const c of mine){ if(c.hasVoice) await voiceDel(c.id); }
+  state.cards = state.cards.filter(c => c.kidId !== id);
+  state.kids  = state.kids.filter(x => x.id !== id);
+  if(state.activeKid === id) state.activeKid = 'all';
+  save(); render();
+  state.kids.length ? openKidSettings() : closeAll();
+  toast('けしました');
+}
+
+/* ══════════════════════════════════════════
+   メニュー（バックアップ など）
+   ══════════════════════════════════════════ */
+function openMenu(){
+  const voiced = state.cards.filter(c => c.hasVoice).length;
+  $('#menuSheet').innerHTML = `
+    <h2>⚙️ せってい</h2>
+    <button class="menu-item" id="mKids">
+      <span class="mi-ico">👨‍👩‍👧</span>
+      <span class="mi-tx"><span class="mi-t">こどもの とうろく</span>
+      <span class="mi-s">${state.kids.length}にん とうろくずみ</span></span>
+    </button>
+    <button class="menu-item" id="mExport">
+      <span class="mi-ico">💾</span>
+      <span class="mi-tx"><span class="mi-t">バックアップ（書き出し）</span>
+      <span class="mi-s">ことば ${state.cards.length}こ・こえ ${voiced}こ を 1つのファイルに</span></span>
+    </button>
+    <button class="menu-item" id="mImport">
+      <span class="mi-ico">📥</span>
+      <span class="mi-tx"><span class="mi-t">ふくげん（読み込み）</span>
+      <span class="mi-s">バックアップファイルから もどす</span></span>
+    </button>
+    <button class="menu-item" id="mSample">
+      <span class="mi-ico">✨</span>
+      <span class="mi-tx"><span class="mi-t">サンプルを いれる</span>
+      <span class="mi-s">つかいかたの れいを 3つ ついか</span></span>
+    </button>
+    <button class="submit sub" id="mClose">とじる</button>
+    <p class="footer-note" style="margin-top:14px">
+      データは この端末の ブラウザだけに 保存されます。<br>
+      サーバーには 何も 送られません。
+    </p>`;
+
+  $('#mKids').onclick   = () => { closeAll(); openKidSettings(); };
+  $('#mExport').onclick = exportData;
+  $('#mImport').onclick = () => $('#importFile').click();
+  $('#mSample').onclick = () => { closeAll(); addSamples(); };
+  $('#mClose').onclick  = closeAll;
+  $('#ovMenu').classList.add('on');
+}
+
+/* ---------- 書き出し / 読み込み ---------- */
+function blobToDataURL(blob){
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => res(null);
+    r.readAsDataURL(blob);
+  });
+}
+async function dataURLToBlob(url){
+  try{ return await (await fetch(url)).blob(); }catch(e){ return null; }
+}
+
+async function exportData(){
+  toast('じゅんびちゅう…');
+  const voices = {};
+  for(const c of state.cards){
+    if(!c.hasVoice) continue;
+    const b = await voiceGet(c.id);
+    if(b) voices[c.id] = await blobToDataURL(b);
+  }
+  const payload = {
+    app: 'kotoba-takarabako', version: 1,
+    exportedAt: new Date().toISOString(),
+    kids: state.kids, cards: state.cards, voices
+  };
+  const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  // ファイル名はASCIIに（端末やアプリによって日本語名が化けるため）
+  a.download = `kotoba-takarabako_${todayISO()}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('バックアップを 書き出しました💾');
+}
+
+$('#importFile').onchange = async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    if(data.app !== 'kotoba-takarabako' || !Array.isArray(data.cards)) throw new Error('format');
+    if(!confirm('バックアップから ふくげんします。\nいまの データに 追加されます。よろしいですか？')) return;
+
+    const kidMap = {};
+    (data.kids || []).forEach(k => {
+      const same = state.kids.find(x => x.name === k.name && x.birth === k.birth);
+      if(same){ kidMap[k.id] = same.id; }
+      else { const nid = uid(); kidMap[k.id] = nid; state.kids.push({ ...k, id: nid }); }
+    });
+
+    let added = 0;
+    for(const c of data.cards){
+      const nid = uid();
+      const card = { ...c, id: nid, kidId: kidMap[c.kidId] || c.kidId, hasVoice: false };
+      const durl = data.voices && data.voices[c.id];
+      if(durl){
+        const b = await dataURLToBlob(durl);
+        if(b){ await voicePut(nid, b); card.hasVoice = true; }
+      }
+      state.cards.push(card); added++;
+    }
+    save(); closeAll(); render();
+    toast(`${added}こ ふくげんしました📥`);
+  }catch(err){
+    toast('よみこめませんでした…');
+  }
+};
+
+/* ---------- サンプル ---------- */
+function addSamples(){
+  if(state.kids.length === 0){ openKidForm(null); return; }
+  const kid = state.activeKid !== 'all' ? state.activeKid : state.kids[0].id;
+  const k = kidById(kid);
+  // 誕生日より前にならないよう、きょうの日付で入れる
+  const d = todayISO();
+  const samples = [
+    { wrong:'とうもころし', right:'とうもろこし', emoji:'🌽', note:'ゆびさして 大よろこびで さけんでいた。' },
+    { wrong:'えべれーたー', right:'エレベーター', emoji:'🚀', note:'のるたびに 言うので 家族みんなで まねしてる。' },
+    { wrong:'おかたづけまん', right:'おかたづけ', emoji:'🧸', note:'ヒーローだと 思っているらしい。' }
+  ];
+  samples.forEach(s => {
+    state.cards.push({ id: uid(), kidId: kid, date: d, hasVoice:false, createdAt: Date.now(), ...s });
+  });
+  save(); render();
+  toast(`${k ? k.name + 'の ' : ''}サンプルを 3つ いれました✨`);
+}
+
+/* ══════════════════════════════════════════
+   画面まわり
+   ══════════════════════════════════════════ */
+function closeAll(){
+  abortRecording();
+  if(audioEl){ audioEl.pause(); audioEl = null; }
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('on'));
+  currentCardId = null;
+}
+
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) closeAll(); });
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAll(); });
+
+$('#kids').onclick = e => {
+  const b = e.target.closest('[data-kid]');
+  if(!b) return;
+  if(b.dataset.kid === '__settings'){ openMenu(); return; }
+  state.activeKid = b.dataset.kid;
+  save(); render();
+};
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    state.view = t.dataset.view;
+    renderList();
+  };
+});
+
+$('#sortBtn').onclick = () => {
+  state.sort = state.sort === 'new' ? 'old' : 'new';
+  save(); renderList();
+};
+
+$('#fab').onclick = () => openCardForm(null);
+
+/* 背景のふわふわ */
+(function bg(){
+  const marks = ['💬','🎵','⭐️','🍓','🧸','🌸','☁️','🎈'];
+  let html = '';
+  for(let i = 0; i < 14; i++){
+    const s = 22 + Math.random() * 34;
+    html += `<span style="left:${Math.random()*95}%;top:${Math.random()*95}%;
+      font-size:${s}px;animation-duration:${5 + Math.random()*5}s;
+      animation-delay:${-Math.random()*5}s">${marks[i % marks.length]}</span>`;
+  }
+  $('#bg').innerHTML = html;
+})();
+
+/* 起動 */
+load();
+render();
+if(state.kids.length === 0) setTimeout(() => openKidForm(null), 500);
+</script>
+</body>
+</html>
